@@ -12,6 +12,8 @@ use function interface_exists;
 
 /**
  * Looks up declared types by name. A lookup may run the autoloader, so callers branch on the result, not on the call.
+ * Callers that need the narrowed name use these methods; callers that need only a yes or no store the result of
+ * class_exists() or enum_exists() in a local variable instead.
  *
  * @internal
  */
@@ -47,6 +49,9 @@ final class DeclaredTypes
     }
 
     /**
+     * Takes the check as a callable because mago reports the @var below as redundant right after an inline check, and
+     * Psalm needs it to narrow the name.
+     *
      * @param callable(string): bool $exists
      * @return class-string|null
      */
