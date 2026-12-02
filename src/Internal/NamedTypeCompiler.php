@@ -130,7 +130,7 @@ final class NamedTypeCompiler
         if ($name === JsonValue::class) {
             return new JsonValueNode(nullable: false);
         }
-        $enum = DeclaredTypes::enumNamed($name);
+        $enum = ClassStrings::ofEnum($name);
         return $enum === null
             ? self::object($name, $path)
             : TargetClass::unrepresentableEnum($enum, $path) ?? EnumNode::of($enum);
@@ -159,7 +159,7 @@ final class NamedTypeCompiler
      */
     private static function object(string $name, string $path): Node
     {
-        $class = DeclaredTypes::classOrInterfaceNamed($name);
+        $class = ClassStrings::ofClassOrInterface($name);
         if ($class === null) {
             assert(!array_key_exists($name, self::BUILTINS), description: 'Builtin types compile before classes.');
             return new UncheckedNode($name, $path, nullable: false);

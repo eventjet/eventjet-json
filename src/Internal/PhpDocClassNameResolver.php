@@ -23,7 +23,7 @@ final class PhpDocClassNameResolver
      */
     public static function canonical(string $name): string
     {
-        $class = DeclaredTypes::classOrInterfaceNamed($name);
+        $class = ClassStrings::ofClassOrInterface($name);
         return $class === null ? $name : new ReflectionClass($class)->getName();
     }
 

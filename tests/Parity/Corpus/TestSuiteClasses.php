@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Parity\Corpus;
 
-use Eventjet\Json\Internal\DeclaredTypes;
+use Eventjet\Json\Internal\ClassStrings;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
@@ -43,7 +43,7 @@ final class TestSuiteClasses
         $classes = [];
         // Checking for a class runs the autoloader, which also declares the interfaces and traits under tests/.
         foreach (self::classFiles($tests) as $class) {
-            $declared = DeclaredTypes::classNamed($class);
+            $declared = ClassStrings::ofClass($class);
             if ($declared === null) {
                 continue;
             }

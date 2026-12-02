@@ -110,7 +110,7 @@ final class RootDescriptor
         } catch (DecodeError $error) {
             throw $error->whileCreating($class);
         }
-        $enum = DeclaredTypes::enumNamed($class);
+        $enum = ClassStrings::ofEnum($class);
         $node = $enum === null ? new ObjectNode($class, nullable: false) : EnumNode::of($enum);
         foreach (array_reverse($this->shapes) as $shape) {
             $node = $shape === 'array' ? new ListNode($node, nonEmpty: false) : MapNode::stringKeyArrayObject($node);

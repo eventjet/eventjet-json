@@ -73,6 +73,6 @@ final class FieldTypeNameResolver
 
         $resolvedType = PhpDocClassNameResolver::resolve($declaringClass, $type);
 
-        return DeclaredTypes::classOrInterfaceNamed($resolvedType);
+        return ClassStrings::ofClassOrInterface($resolvedType);
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
 use ArrayObject;
-use Eventjet\Json\Internal\DeclaredTypes;
+use Eventjet\Json\Internal\ClassStrings;
 use ReflectionClass;
 use ReflectionException;
 use RuntimeException;
@@ -24,7 +24,7 @@ final class CollectionNameFixture
         $item = $specification[2];
         $value = $item;
         if ($value === null) {
-            $declared = DeclaredTypes::classNamed($itemClass);
+            $declared = ClassStrings::ofClass($itemClass);
             if ($declared === null) {
                 throw new RuntimeException('The item fixture did not declare its class.');
             }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Parity\Corpus;
 
-use Eventjet\Json\Internal\DeclaredTypes;
+use Eventjet\Json\Internal\ClassStrings;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -28,7 +28,7 @@ final class CaseProviders
      */
     public static function run(string $class): void
     {
-        $declared = DeclaredTypes::classNamed($class);
+        $declared = ClassStrings::ofClass($class);
         if ($declared === null) {
             return;
         }

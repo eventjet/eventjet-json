@@ -61,7 +61,7 @@ final class CollectionNameSource
 
     /**
      * Benchmarks run this against the source of older revisions, so it cannot rely on the library's internals. Takes
-     * the check as a callable for the reason DeclaredTypes::named() gives.
+     * the check as a callable for the reason ClassStrings::named() gives.
      *
      * @param callable(string): bool $exists
      * @return class-string|null

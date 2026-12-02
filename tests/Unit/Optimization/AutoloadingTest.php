@@ -193,7 +193,7 @@ use const JSON_THROW_ON_ERROR;
 #[UsesClass(UnsupportedField::class)]
 #[UsesClass(MappedObjectSerializer::class)]
 #[UsesClass(\Eventjet\Json\Internal\Error\UnsupportedCollection::class)]
-#[UsesClass(\Eventjet\Json\Internal\DeclaredTypes::class)]
+#[UsesClass(\Eventjet\Json\Internal\ClassStrings::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocConstantValues::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
 #[UsesClass(\Eventjet\Json\Json::class)]

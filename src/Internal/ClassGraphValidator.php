@@ -29,7 +29,7 @@ final class ClassGraphValidator
         $this->visited[$class] = true;
         foreach (ClassDecoders::get($class)->fields as $field) {
             foreach ($field->node->dependencies() as $dependency) {
-                $dependencyClass = DeclaredTypes::classNamed($dependency);
+                $dependencyClass = ClassStrings::ofClass($dependency);
                 if ($dependencyClass === null) {
                     throw UnsupportedFieldClass::unknown($field->name, $dependency)->whileCreating($class);
                 }

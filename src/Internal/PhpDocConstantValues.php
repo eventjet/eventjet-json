@@ -54,7 +54,7 @@ final class PhpDocConstantValues
      */
     public static function resolve(string $class, string $member): array|null
     {
-        $declared = DeclaredTypes::classOrInterfaceNamed($class);
+        $declared = ClassStrings::ofClassOrInterface($class);
         if ($declared === null) {
             return null;
         }

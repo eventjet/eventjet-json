@@ -11,28 +11,28 @@ use function enum_exists;
 use function interface_exists;
 
 /**
- * Looks up declared types by name. A lookup may run the autoloader, so callers branch on the result, not on the call.
- * Callers that need the narrowed name use these methods; callers that need only a yes or no store the result of
- * class_exists() or enum_exists() in a local variable instead.
+ * Turns a name into a class-string if a type of that name exists. A lookup may run the autoloader, so callers branch
+ * on the result, not on the call. Callers that need the narrowed name use these methods; callers that need only a yes
+ * or no store the result of class_exists() or enum_exists() in a local variable instead.
  *
  * @internal
  */
-final class DeclaredTypes
+final class ClassStrings
 {
     /** @return class-string|null The name if it names a class or an enum. */
-    public static function classNamed(string $name): string|null
+    public static function ofClass(string $name): string|null
     {
         return self::named($name, class_exists(...));
     }
 
     /** @return class-string|null The name if it names a class, an enum, or an interface. */
-    public static function classOrInterfaceNamed(string $name): string|null
+    public static function ofClassOrInterface(string $name): string|null
     {
         return self::named($name, self::classOrInterfaceExists(...));
     }
 
     /** @return class-string<UnitEnum>|null The name if it names an enum. */
-    public static function enumNamed(string $name): string|null
+    public static function ofEnum(string $name): string|null
     {
         $exists = enum_exists($name);
         if (!$exists) {

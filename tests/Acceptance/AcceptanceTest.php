@@ -13,8 +13,8 @@ use Eventjet\Json\Internal\ClassDecoder;
 use Eventjet\Json\Internal\ClassDecoders;
 use Eventjet\Json\Internal\ClassField;
 use Eventjet\Json\Internal\ClassGraphValidator;
+use Eventjet\Json\Internal\ClassStrings;
 use Eventjet\Json\Internal\CollectionDeclarationError;
-use Eventjet\Json\Internal\DeclaredTypes;
 use Eventjet\Json\Internal\DiscriminatorCandidates;
 use Eventjet\Json\Internal\DiscriminatorInference;
 use Eventjet\Json\Internal\DiscriminatorValues;
@@ -222,7 +222,7 @@ use const JSON_THROW_ON_ERROR;
 #[CoversClass(ClassDecoder::class)]
 #[CoversClass(ClassField::class)]
 #[CoversClass(ClassDecoders::class)]
-#[CoversClass(DeclaredTypes::class)]
+#[CoversClass(ClassStrings::class)]
 #[CoversClass(EnumRoots::class)]
 #[CoversClass(JsonValue::class)]
 #[CoversClass(CanonicalScalar::class)]
