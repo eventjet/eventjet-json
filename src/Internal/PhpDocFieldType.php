@@ -37,8 +37,8 @@ final class PhpDocFieldType
         if (!str_contains($doc, $parameter ? 'param' : 'var')) {
             return null;
         }
-        self::$tags[$doc] ??= PhpDocSimpleTags::tags($doc) ?? PhpDocTagParser::tags($doc);
-        $tags = self::$tags[$doc];
+        $tags = self::$tags[$doc] ?? PhpDocSimpleTags::tags($doc) ?? PhpDocTagParser::tags($doc);
+        self::$tags[$doc] = $tags;
         $tag = $parameter
             ? PhpDocTag::forParameter($tags, $field->getName())
             : PhpDocTag::forProperty($tags, $field->getName());

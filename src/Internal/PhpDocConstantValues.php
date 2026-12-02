@@ -45,8 +45,9 @@ final class PhpDocConstantValues
 
     private static function boolOrFloat(mixed $value): PhpDocLiteral|null
     {
-        $valid = is_bool($value) || is_float($value) && is_finite($value);
-        return $valid ? new PhpDocLiteral($value, var_export($value, return: true)) : null;
+        return is_bool($value) || is_float($value) && is_finite($value)
+            ? new PhpDocLiteral($value, var_export($value, return: true))
+            : null;
     }
 
     /**
