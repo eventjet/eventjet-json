@@ -19,6 +19,16 @@ final class PropertyCountingReflection extends ReflectionClass
     public int $parentLookups = 0;
 
     /**
+     * @param class-string $name
+     * @return self<object>
+     */
+    public static function of(string $name): self
+    {
+        /** @mago-expect analysis:unhandled-thrown-type Reflecting an existing class cannot throw. */
+        return new self($name);
+    }
+
+    /**
      * @return ReflectionClass<object>|false
      * @psalm-external-mutation-free
      */

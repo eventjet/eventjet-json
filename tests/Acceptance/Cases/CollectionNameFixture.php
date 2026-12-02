@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
 use ArrayObject;
+use Eventjet\Json\Internal\ClassStrings;
 use ReflectionClass;
 use ReflectionException;
 use RuntimeException;
-
-use function class_exists;
 
 /** @internal */
 final class CollectionNameFixture
@@ -25,10 +24,11 @@ final class CollectionNameFixture
         $item = $specification[2];
         $value = $item;
         if ($value === null) {
-            if (!class_exists($itemClass)) {
+            $declared = ClassStrings::ofClass($itemClass);
+            if ($declared === null) {
                 throw new RuntimeException('The item fixture did not declare its class.');
             }
-            $value = new ReflectionClass($itemClass)->newInstance();
+            $value = new ReflectionClass($declared)->newInstance();
         }
         $collection = match ($shape) {
             'non-empty-array' => ['primary' => $value],

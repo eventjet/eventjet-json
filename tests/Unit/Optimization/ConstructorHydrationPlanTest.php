@@ -11,6 +11,7 @@ use Eventjet\Json\Internal\ClassDecoder;
 use Eventjet\Json\Internal\ClassDecoders;
 use Eventjet\Json\Internal\ClassField;
 use Eventjet\Json\Internal\ClassGraphValidator;
+use Eventjet\Json\Internal\ClassStrings;
 use Eventjet\Json\Internal\CollectionDeclarationError;
 use Eventjet\Json\Internal\EnumRoots;
 use Eventjet\Json\Internal\Error\DecodeErrors;
@@ -155,6 +156,7 @@ use function class_exists;
 #[CoversClass(ClassDecoders::class)]
 #[CoversClass(EnumRoots::class)]
 #[UsesClass(ClassGraphValidator::class)]
+#[UsesClass(ClassStrings::class)]
 #[UsesClass(DecodeErrorKind::class)]
 #[UsesClass(InvalidValue::class)]
 final class ConstructorHydrationPlanTest extends TestCase

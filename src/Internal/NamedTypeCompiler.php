@@ -27,9 +27,6 @@ use stdClass;
 
 use function array_key_exists;
 use function assert;
-use function class_exists;
-use function enum_exists;
-use function interface_exists;
 
 /**
  * Compiles a resolved type name: a scalar, a literal, null, an enum, or a class.
@@ -127,12 +124,16 @@ final class NamedTypeCompiler
      */
     private static function named(string $name, string $path): Node|DecodeError
     {
-        return match (true) {
-            array_key_exists($name, self::IMPRECISE) => throw UnsupportedField::imprecise($path, $name),
-            $name === JsonValue::class => new JsonValueNode(nullable: false),
-            enum_exists($name) => TargetClass::unrepresentableEnum($name, $path) ?? EnumNode::of($name),
-            default => self::object($name, $path),
-        };
+        if (array_key_exists($name, self::IMPRECISE)) {
+            throw UnsupportedField::imprecise($path, $name);
+        }
+        if ($name === JsonValue::class) {
+            return new JsonValueNode(nullable: false);
+        }
+        $enum = ClassStrings::ofEnum($name);
+        return $enum === null
+            ? self::object($name, $path)
+            : TargetClass::unrepresentableEnum($enum, $path) ?? EnumNode::of($enum);
     }
 
     /**
@@ -158,11 +159,12 @@ final class NamedTypeCompiler
      */
     private static function object(string $name, string $path): Node
     {
-        if (!class_exists($name) && !interface_exists($name)) {
+        $class = ClassStrings::ofClassOrInterface($name);
+        if ($class === null) {
             assert(!array_key_exists($name, self::BUILTINS), description: 'Builtin types compile before classes.');
             return new UncheckedNode($name, $path, nullable: false);
         }
-        TargetClass::validateNested(new ReflectionClass($name), $path);
-        return new ObjectNode($name, false);
+        TargetClass::validateNested(new ReflectionClass($class), $path);
+        return new ObjectNode($class, false);
     }
 }

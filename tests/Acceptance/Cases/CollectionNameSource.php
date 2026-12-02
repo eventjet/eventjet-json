@@ -24,8 +24,9 @@ final class CollectionNameSource
      */
     public static function load(string $class, string $source): string
     {
-        if (class_exists($class)) {
-            return $class;
+        $declared = self::declared($class, class_exists(...));
+        if ($declared !== null) {
+            return $declared;
         }
         $path = tempnam(sys_get_temp_dir(), prefix: 'json-names-');
         if ($path === false) {
@@ -51,9 +52,27 @@ final class CollectionNameSource
         register_shutdown_function(static function () use ($path): void {
             unlink($path);
         });
-        if (!class_exists($class)) {
+        $declared = self::declared($class, class_exists(...));
+        if ($declared === null) {
             throw new RuntimeException('The collection name fixture did not declare its class.');
         }
+        return $declared;
+    }
+
+    /**
+     * Benchmarks run this against the source of older revisions, so it cannot rely on the library's internals. Takes
+     * the check as a callable for the reason ClassStrings::named() gives.
+     *
+     * @param callable(string): bool $exists
+     * @return class-string|null
+     */
+    private static function declared(string $class, callable $exists): string|null
+    {
+        $found = $exists($class);
+        if (!$found) {
+            return null;
+        }
+        /** @var class-string $class */
         return $class;
     }
 }

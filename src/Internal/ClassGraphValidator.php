@@ -9,8 +9,6 @@ use Eventjet\Json\Internal\Error\UnsupportedFieldClass;
 use ReflectionClass;
 use ReflectionException;
 
-use function class_exists;
-
 /** @internal */
 final class ClassGraphValidator
 {
@@ -31,10 +29,11 @@ final class ClassGraphValidator
         $this->visited[$class] = true;
         foreach (ClassDecoders::get($class)->fields as $field) {
             foreach ($field->node->dependencies() as $dependency) {
-                if (!class_exists($dependency)) {
+                $dependencyClass = ClassStrings::ofClass($dependency);
+                if ($dependencyClass === null) {
                     throw UnsupportedFieldClass::unknown($field->name, $dependency)->whileCreating($class);
                 }
-                $this->validate($dependency);
+                $this->validate($dependencyClass);
             }
         }
     }

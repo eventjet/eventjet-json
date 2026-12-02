@@ -8,6 +8,7 @@ use BackedEnum;
 use DateTimeImmutable;
 use Eventjet\Json\DecodeError;
 use Eventjet\Json\DecodeErrorKind;
+use Eventjet\Json\Internal\ClassStrings;
 use Eventjet\Json\Internal\CollectionDeclarationError;
 use Eventjet\Json\Internal\Error\DecodeErrors;
 use Eventjet\Json\Internal\Error\InvalidValue;
@@ -92,6 +93,7 @@ use const PHP_INT_MIN;
 #[UsesClass(ObjectNode::class)]
 #[UsesClass(PhpDocClassNameResolver::class)]
 #[UsesClass(PhpDocConstantResolver::class)]
+#[UsesClass(ClassStrings::class)]
 #[UsesClass(PhpDocImports::class)]
 #[UsesClass(PhpDocImportScanner::class)]
 #[UsesClass(PhpDocLiteralNativeType::class)]
