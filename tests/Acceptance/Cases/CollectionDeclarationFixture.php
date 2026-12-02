@@ -92,7 +92,8 @@ final class CollectionDeclarationFixture
         } finally {
             unlink($path);
         }
-        if (!class_exists($class, autoload: false)) {
+        $declared = class_exists($class, autoload: false);
+        if (!$declared) {
             throw new RuntimeException('The collection fixture did not declare its class.');
         }
     }

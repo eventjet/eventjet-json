@@ -7,9 +7,7 @@ namespace Eventjet\Json\Internal;
 use ReflectionClass;
 use ReflectionException;
 
-use function class_exists;
 use function explode;
-use function interface_exists;
 use function ltrim;
 use function str_starts_with;
 use function strtolower;
@@ -25,7 +23,8 @@ final class PhpDocClassNameResolver
      */
     public static function canonical(string $name): string
     {
-        return class_exists($name) || interface_exists($name) ? new ReflectionClass($name)->getName() : $name;
+        $class = DeclaredTypes::classOrInterfaceNamed($name);
+        return $class === null ? $name : new ReflectionClass($class)->getName();
     }
 
     /** @param ReflectionClass<object> $class */

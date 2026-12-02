@@ -57,7 +57,8 @@ final class PhpDocConstantResolver
         $parts = explode('::', $name);
         $owner = $parts[0];
         $member = $parts[1];
-        if (enum_exists($owner) && defined($name)) {
+        $isEnum = enum_exists($owner);
+        if ($isEnum && defined($name)) {
             /** @var mixed $value */
             $value = constant($name);
             // An enum case keeps its name as written.

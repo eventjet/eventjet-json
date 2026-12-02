@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
+use Eventjet\Json\Internal\DeclaredTypes;
 use RuntimeException;
 
-use function class_exists;
 use function file_put_contents;
 use function is_file;
 use function register_shutdown_function;
@@ -24,8 +24,9 @@ final class CollectionNameSource
      */
     public static function load(string $class, string $source): string
     {
-        if (class_exists($class)) {
-            return $class;
+        $declared = DeclaredTypes::classNamed($class);
+        if ($declared !== null) {
+            return $declared;
         }
         $path = tempnam(sys_get_temp_dir(), prefix: 'json-names-');
         if ($path === false) {
@@ -51,9 +52,10 @@ final class CollectionNameSource
         register_shutdown_function(static function () use ($path): void {
             unlink($path);
         });
-        if (!class_exists($class)) {
+        $declared = DeclaredTypes::classNamed($class);
+        if ($declared === null) {
             throw new RuntimeException('The collection name fixture did not declare its class.');
         }
-        return $class;
+        return $declared;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Parity\Corpus;
 
+use Eventjet\Json\Internal\DeclaredTypes;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -27,10 +28,11 @@ final class CaseProviders
      */
     public static function run(string $class): void
     {
-        if (!class_exists($class)) {
+        $declared = DeclaredTypes::classNamed($class);
+        if ($declared === null) {
             return;
         }
-        foreach (new ReflectionClass($class)->getMethods(ReflectionMethod::IS_STATIC) as $method) {
+        foreach (new ReflectionClass($declared)->getMethods(ReflectionMethod::IS_STATIC) as $method) {
             $provider = $method->isPublic() && $method->getNumberOfRequiredParameters() === 0;
             if ($provider && $method->getDeclaringClass()->getName() === $class) {
                 self::loadClassesIn($method->invoke(null), depth: 3);
@@ -41,7 +43,8 @@ final class CaseProviders
     private static function loadClassesIn(mixed $value, int $depth): void
     {
         $name = is_string($value) && preg_match('~\A\\\\?+[A-Za-z_][\\\\A-Za-z0-9_]*+\z~', $value) === 1;
-        if ($name && class_exists($value) || $depth === 0 || !is_iterable($value)) {
+        $loaded = $name && class_exists($value);
+        if ($loaded || $depth === 0 || !is_iterable($value)) {
             return;
         }
         /** @var mixed $item */

@@ -78,8 +78,8 @@ final class RootDescriptor
     {
         try {
             $this->node();
-            $enum = $this->itemClass;
-            if (!enum_exists($enum)) {
+            $isEnum = enum_exists($this->itemClass);
+            if (!$isEnum) {
                 new ClassGraphValidator()->validate($this->itemClass);
             }
             return null;
@@ -110,8 +110,8 @@ final class RootDescriptor
         } catch (DecodeError $error) {
             throw $error->whileCreating($class);
         }
-        $enum = $class;
-        $node = enum_exists($enum) ? EnumNode::of($enum) : new ObjectNode($class, nullable: false);
+        $enum = DeclaredTypes::enumNamed($class);
+        $node = $enum === null ? new ObjectNode($class, nullable: false) : EnumNode::of($enum);
         foreach (array_reverse($this->shapes) as $shape) {
             $node = $shape === 'array' ? new ListNode($node, nonEmpty: false) : MapNode::stringKeyArrayObject($node);
         }

@@ -12,6 +12,7 @@ use Eventjet\Json\Internal\ClassDecoders;
 use Eventjet\Json\Internal\ClassField;
 use Eventjet\Json\Internal\ClassGraphValidator;
 use Eventjet\Json\Internal\CollectionDeclarationError;
+use Eventjet\Json\Internal\DeclaredTypes;
 use Eventjet\Json\Internal\EnumRoots;
 use Eventjet\Json\Internal\Error\DecodeErrors;
 use Eventjet\Json\Internal\Error\InvalidValue;
@@ -180,6 +181,7 @@ use function class_alias;
 #[UsesClass(Json::class)]
 #[UsesClass(JsonType::class)]
 #[UsesClass(PhpDocConstantResolver::class)]
+#[UsesClass(DeclaredTypes::class)]
 #[UsesClass(PhpDocIntegerRange::class)]
 final class MetadataCacheTest extends TestCase
 {

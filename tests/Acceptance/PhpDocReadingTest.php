@@ -7,6 +7,7 @@ namespace Eventjet\Json\Test\Acceptance;
 use Eventjet\Json\DecodeError;
 use Eventjet\Json\DecodeErrorKind;
 use Eventjet\Json\Internal\CollectionDeclarationError;
+use Eventjet\Json\Internal\DeclaredTypes;
 use Eventjet\Json\Internal\NamedTypeCompiler;
 use Eventjet\Json\Internal\NodeCompiler;
 use Eventjet\Json\Internal\PhpDocNarrowing;
@@ -128,6 +129,7 @@ use const JSON_THROW_ON_ERROR;
 #[UsesClass(\Eventjet\Json\Internal\Error\UnsupportedClass::class)]
 #[UsesClass(CollectionDeclarationError::class)]
 #[UsesClass(NamedTypeCompiler::class)]
+#[UsesClass(DeclaredTypes::class)]
 #[UsesClass(NodeCompiler::class)]
 #[UsesClass(PhpDocTypeResolver::class)]
 #[UsesClass(PhpDocNarrowing::class)]

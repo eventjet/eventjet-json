@@ -193,6 +193,7 @@ use const JSON_THROW_ON_ERROR;
 #[UsesClass(UnsupportedField::class)]
 #[UsesClass(MappedObjectSerializer::class)]
 #[UsesClass(\Eventjet\Json\Internal\Error\UnsupportedCollection::class)]
+#[UsesClass(\Eventjet\Json\Internal\DeclaredTypes::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocConstantValues::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
 #[UsesClass(\Eventjet\Json\Json::class)]
@@ -480,8 +481,7 @@ final class AutoloadingTest extends TestCase
             [MappedReference::class, ['ref' => '$ref']],
             [EmptyObject::class, []],
         ] as [$name, $expected]) {
-            /** @mago-expect analysis:unhandled-thrown-type Reflecting an existing class cannot throw. */
-            $class = new PropertyCountingReflection($name);
+            $class = PropertyCountingReflection::of($name);
             static::assertSame($expected, TargetClass::fieldNames($class));
             static::assertSame($expected, TargetClass::fieldNames($class));
             static::assertSame(1, $class->propertyLookups);

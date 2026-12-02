@@ -6,13 +6,13 @@ namespace Eventjet\Json;
 
 use Eventjet\Json\Internal\ClassDecoders;
 use Eventjet\Json\Internal\ClassGraphValidator;
+use Eventjet\Json\Internal\DeclaredTypes;
 use Eventjet\Json\Internal\EnumRoots;
 use Eventjet\Json\Internal\Error\InvalidInput;
 use Eventjet\Json\Internal\Error\UnsupportedTarget;
 use Eventjet\Json\Internal\RootDescriptor;
 use Throwable;
 
-use function enum_exists;
 use function is_string;
 use function json_decode;
 use function json_last_error;
@@ -34,8 +34,8 @@ final class Json
             return RootDescriptor::of($type)->validate();
         }
         try {
-            $enum = $type;
-            if (enum_exists($enum)) {
+            $enum = DeclaredTypes::enumNamed($type);
+            if ($enum !== null) {
                 EnumRoots::node($enum);
                 return null;
             }
