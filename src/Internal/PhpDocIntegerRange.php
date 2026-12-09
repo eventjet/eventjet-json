@@ -43,9 +43,10 @@ final class PhpDocIntegerRange
     public static function unsupportedNumber(PhpDocType $range): string|null
     {
         foreach ($range->arguments as $bound) {
-            $value = $bound->literal?->value;
-            $invalid = (is_int($value) || is_float($value)) && !self::isNumberBound($bound->literal);
-            $number = $invalid ? $bound->name : $bound->unsupportedNumber;
+            $literal = $bound->literal;
+            $value = $literal?->value;
+            $invalid = $literal !== null && (is_int($value) || is_float($value)) && !self::isNumberBound($literal);
+            $number = $invalid ? $literal->name : $bound->unsupportedNumber;
             if ($number !== null) {
                 return $number;
             }

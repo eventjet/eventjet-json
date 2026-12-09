@@ -104,6 +104,7 @@ use const JSON_THROW_ON_ERROR;
 #[UsesClass(\Eventjet\Json\Internal\PhpDocImportStatement::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocImports::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocLiteral::class)]
+#[CoversClass(\Eventjet\Json\Internal\PhpDocDecimal::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocLiteralNativeType::class)]
 #[UsesClass(\Eventjet\Json\Internal\PhpDocNamespaceDeclaration::class)]

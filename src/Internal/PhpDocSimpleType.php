@@ -107,7 +107,7 @@ final class PhpDocSimpleType
     private static function integer(string $value): PhpDocType|null
     {
         $literal = PhpDocLiteral::integer($value);
-        return $literal === null ? null : PhpDocType::literal($literal);
+        return $literal === null ? null : new PhpDocType(PhpDocDecimal::integer($value), literal: $literal);
     }
 
     private function generic(string $name): PhpDocType|null

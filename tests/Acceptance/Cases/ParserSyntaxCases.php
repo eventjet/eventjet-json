@@ -96,14 +96,55 @@ final class ParserSyntaxCases
         yield 'numbers that PHP and PHPStan read differently are unsupported' => [
             'int<0x10, max>|int<+5, max>',
             new PhpDocType('|', [
-                new PhpDocType('int', [new PhpDocType('0x10', unsupportedNumber: '0x10'), new PhpDocType('max')]),
-                new PhpDocType('int', [self::literal(5, '+5'), new PhpDocType('max')]),
+                new PhpDocType('int', [new PhpDocType('16', unsupportedNumber: '0x10'), new PhpDocType('max')]),
+                new PhpDocType('int', [
+                    new PhpDocType('5', literal: new PhpDocLiteral(5, '+5')),
+                    new PhpDocType('max'),
+                ]),
             ]),
         ];
+        yield from self::numbers();
         yield from ParserDepthCases::types();
         yield from ParserGrammarCases::types();
         yield from self::escapes();
         yield 'tuple declaration rejects a mismatched closing delimiter' => ['array{int>', null];
+    }
+
+    /**
+     * Integers named in decimal, like phpdoc-parser names them.
+     *
+     * @return iterable<string, array{string, PhpDocType}>
+     */
+    private static function numbers(): iterable
+    {
+        yield 'integers are named in decimal' => [
+            '0x1F|0X1f|0b101|0o17|017|-0x2a|+0x10|0xFFFFFFFFFFFFFFFF|00|-00|089|-0|+42',
+            new PhpDocType('|', [
+                new PhpDocType('31', unsupportedNumber: '0x1F'),
+                new PhpDocType('31', unsupportedNumber: '0X1f'),
+                new PhpDocType('5', unsupportedNumber: '0b101'),
+                new PhpDocType('15', unsupportedNumber: '0o17'),
+                new PhpDocType('15', unsupportedNumber: '017'),
+                new PhpDocType('-42', unsupportedNumber: '-0x2a'),
+                new PhpDocType('16', unsupportedNumber: '+0x10'),
+                new PhpDocType('18446744073709551615', unsupportedNumber: '0xFFFFFFFFFFFFFFFF'),
+                new PhpDocType('0', unsupportedNumber: '00'),
+                new PhpDocType('0', unsupportedNumber: '-00'),
+                new PhpDocType('89', unsupportedNumber: '089'),
+                new PhpDocType('0', literal: new PhpDocLiteral(0, '-0')),
+                new PhpDocType('42', literal: new PhpDocLiteral(42, '+42')),
+            ]),
+        ];
+        yield 'a string range bound is no unsupported number' => [
+            "int<'a', max>",
+            new PhpDocType('int', [self::literal('a', "'a'"), new PhpDocType('max')]),
+        ];
+        yield 'integer shape keys are named in decimal' => [
+            'array{0x10: int}',
+            new PhpDocType('array{}', entries: [
+                new PhpDocTupleEntry(new PhpDocType('int'), new PhpDocType('16', unsupportedNumber: '0x10')),
+            ]),
+        ];
     }
 
     /** @return iterable<string, array{string, PhpDocType}> */

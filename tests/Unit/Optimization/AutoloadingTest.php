@@ -182,6 +182,7 @@ use const JSON_THROW_ON_ERROR;
 #[UsesClass(PhpDocConstantImportStatement::class)]
 #[UsesClass(PhpDocConstantResolver::class)]
 #[UsesClass(PhpDocLiteral::class)]
+#[UsesClass(\Eventjet\Json\Internal\PhpDocDecimal::class)]
 #[CoversClass(UnionNode::class)]
 #[UsesClass(ClassDecoder::class)]
 #[UsesClass(ClassField::class)]

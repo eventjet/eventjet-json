@@ -24,16 +24,16 @@ final class ParserGrammarConstants
         return [
             ['42', self::literal(42, '42')],
             ['-7', self::literal(-7, '-7')],
-            ['+3', self::literal(3, '+3')],
+            ['+3', new PhpDocType('3', literal: new PhpDocLiteral(3, '+3'))],
             ['1_000', self::literal(1000, '1000')],
             ['0', self::literal(0, '0')],
-            ['0x1F', self::unsupported('0x1F')],
-            ['0X1f', self::unsupported('0X1f')],
-            ['0b101', self::unsupported('0b101')],
-            ['0B1_0', self::unsupported('0B10')],
-            ['0o17', self::unsupported('0o17')],
-            ['0O7', self::unsupported('0O7')],
-            ['017', self::unsupported('017')],
+            ['0x1F', self::unsupported('31', '0x1F')],
+            ['0X1f', self::unsupported('31', '0X1f')],
+            ['0b101', self::unsupported('5', '0b101')],
+            ['0B1_0', self::unsupported('2', '0B10')],
+            ['0o17', self::unsupported('15', '0o17')],
+            ['0O7', self::unsupported('7', '0O7')],
+            ['017', self::unsupported('15', '017')],
             ['1.5', self::literal(1.5, '1.5')],
             ['.5', self::literal(0.5, '.5')],
             ['1.', self::literal(1.0, '1.')],
@@ -80,7 +80,7 @@ final class ParserGrammarConstants
             ['0', self::literal(0, '0')],
             ['1_2', self::literal(12, '12')],
             ['-1', self::literal(-1, '-1')],
-            ['0x1', self::unsupported('0x1')],
+            ['0x1', self::unsupported('1', '0x1')],
             ['foo', new PhpDocType('foo')],
             ['Foo\\Bar', new PhpDocType('Foo\\Bar')],
             ["'a b'", self::literal('a b', "'a b'")],
@@ -97,8 +97,9 @@ final class ParserGrammarConstants
         return PhpDocType::literal(new PhpDocLiteral($value, $name));
     }
 
-    private static function unsupported(string $number): PhpDocType
+    /** @param string $name The number in decimal, like phpdoc-parser names it. */
+    private static function unsupported(string $name, string $number): PhpDocType
     {
-        return new PhpDocType($number, unsupportedNumber: $number);
+        return new PhpDocType($name, unsupportedNumber: $number);
     }
 }

@@ -62,15 +62,17 @@ final class PhpDocConstantParser
     }
 
     /**
-     * Reads a number token. A number that PHP and PHPStan can read differently is no literal, and its type records it
-     * as unsupported.
+     * Reads a number token. Integers are named in decimal like phpdoc-parser names them. A number that PHP and PHPStan
+     * can read differently is no literal, and its type records it as unsupported.
      */
     public static function number(PhpDocTokens $tokens): PhpDocType
     {
         $number = str_replace('_', replace: '', subject: $tokens->value());
-        $literal = $tokens->is(PhpDocLexer::FLOAT) ? PhpDocLiteral::float($number) : PhpDocLiteral::integer($number);
+        $float = $tokens->is(PhpDocLexer::FLOAT);
+        $literal = $float ? PhpDocLiteral::float($number) : PhpDocLiteral::integer($number);
         $tokens->next();
-        return $literal === null ? new PhpDocType($number, unsupportedNumber: $number) : PhpDocType::literal($literal);
+        $name = $float ? $number : PhpDocDecimal::integer($number);
+        return new PhpDocType($name, literal: $literal, unsupportedNumber: $literal === null ? $number : null);
     }
 
     public static function isQuoted(PhpDocTokens $tokens): bool

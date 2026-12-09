@@ -135,6 +135,7 @@ use const JSON_THROW_ON_ERROR;
 #[CoversClass(CollectionDeclarationError::class)]
 #[CoversClass(PhpDocType::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocLiteral::class)]
+#[CoversClass(\Eventjet\Json\Internal\PhpDocDecimal::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocConstantResolver::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocConstantValues::class)]
