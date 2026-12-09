@@ -28,7 +28,7 @@ final class PhpDocFieldType
      * parameter. Returns null if no tag counts or the decoder does not support the type of the tag that does. Each doc
      * comment is read once, even if it declares several parameters, and only if it has the tag.
      *
-     * @throws DecodeError If the type has a number that PHP and PHPStan can read differently.
+     * @throws DecodeError If the type has a number that PHP cannot read as written, or a range bound that is no integer.
      */
     public static function resolve(ReflectionParameter|ReflectionProperty $field): PhpDocType|null
     {
