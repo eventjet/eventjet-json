@@ -10,7 +10,7 @@ use ReflectionException;
 use ReflectionParameter;
 use ReflectionProperty;
 
-use function array_key_exists;
+use function array_values;
 use function var_export;
 
 /**
@@ -80,7 +80,6 @@ final readonly class DiscriminatorCandidates
      */
     public function tags(string $member): array|null
     {
-        $owners = [];
         $tags = [];
         foreach ($this->classes as [$class, $fields]) {
             $field = $fields[$member] ?? null;
@@ -91,15 +90,13 @@ final readonly class DiscriminatorCandidates
             $name = $class->getName();
             foreach ($values as $value) {
                 $key = var_export($value, return: true);
-                if (($owners[$key] ?? $name) !== $name) {
+                $tag = [$value, $name];
+                if (($tags[$key] ?? $tag) !== $tag) {
                     return null;
                 }
-                if (!array_key_exists($key, $owners)) {
-                    $tags[] = [$value, $name];
-                }
-                $owners[$key] = $name;
+                $tags[$key] = $tag;
             }
         }
-        return $tags === [] ? null : $tags;
+        return array_values($tags);
     }
 }
