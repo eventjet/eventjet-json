@@ -436,6 +436,10 @@ final class PhpDocTagCases
         yield 'array{int, ...<int, string>}' => true;
         yield 'list{int, ...<string>}' => true;
         yield 'list{int, ...<int, string>}' => false;
+        yield 'array{int, ...<K of int, string>}' => true;
+        yield "array{int, ...<K of int\n *     , string>}" => true;
+        yield 'array{int, ...<K of int>}' => false;
+        yield 'list{int, ...<K of int, string>}' => false;
         yield 'array{int, ...,}' => true;
         yield "array{int, ...<\n *     int,\n *     string\n * >}" => true;
         yield 'array{int, ... }' => true;
@@ -446,6 +450,12 @@ final class PhpDocTagCases
         yield 'list<contravariant int>' => true;
         yield 'list<int, *>' => true;
         yield 'Foo<covariant>' => false;
+        yield 'list<T of int>' => true;
+        yield 'list<T as int>' => true;
+        yield "list<// c\n *     T of int>" => true;
+        yield 'list<T of>' => false;
+        yield 'list<1 of int>' => false;
+        yield 'list<covariant T of int>' => false;
         yield 'int<0, max>[]' => true;
         yield 'Foo::BAR' => true;
         yield 'Foo::' => false;

@@ -24,6 +24,7 @@ final class PhpDocDocumentCases
 {
     /** Doc comments, the tag they declare `value` with, and the item type of the list that is read, or null if none is. */
     private const array DOCUMENTS = [
+        ["/**\n * @param list<int> \$value\n * @psalm-type A = list<// c\n *     T of !>\n */", 'param', 'int'],
         [
             "/**\n * @param list<int> \$value\n * @psalm-type A = (//\n * !\n * @method foo(\$a = array(1)::X)\n */",
             'param',

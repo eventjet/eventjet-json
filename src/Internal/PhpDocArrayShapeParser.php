@@ -52,7 +52,8 @@ final class PhpDocArrayShapeParser
     }
 
     /**
-     * Parses the rest of an open shape after `...`, such as `<int, string>` for `array` or `<string>` for lists.
+     * Parses the rest of an open shape after `...`, such as `<int, string>` or `<K of int, string>` for `array` or
+     * `<string>` for lists.
      *
      * @throws PhpDocSyntaxError
      */
@@ -63,9 +64,16 @@ final class PhpDocArrayShapeParser
         if ($tokens->is(PhpDocLexer::OPEN_ANGLE_BRACKET)) {
             $tokens->next();
             $state->skipLineEnds();
-            PhpDocTypeParser::type($tokens);
+            // A template declared by the key, such as `K of key-of<Foo>`, needs the value type to follow.
+            $declared = $kind === 'array' && PhpDocGenericParser::templateDeclaration($tokens);
+            if (!$declared) {
+                PhpDocTypeParser::type($tokens);
+            }
             $state->skipLineEnds();
-            $keyed = $kind === 'array' && $tokens->tryConsume(PhpDocLexer::COMMA);
+            if ($declared) {
+                $tokens->consume(PhpDocLexer::COMMA);
+            }
+            $keyed = $declared || $kind === 'array' && $tokens->tryConsume(PhpDocLexer::COMMA);
             if ($keyed) {
                 $state->skipLineEnds();
                 PhpDocTypeParser::type($tokens);

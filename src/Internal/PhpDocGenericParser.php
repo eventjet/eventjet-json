@@ -13,7 +13,7 @@ final class PhpDocGenericParser
 {
     /**
      * Parses the generic arguments of the given type name, starting at `<`. The type is null if an argument has a
-     * variance or is the `*` wildcard.
+     * variance, declares a template, or is the `*` wildcard.
      *
      * @throws PhpDocSyntaxError
      */
@@ -52,6 +52,30 @@ final class PhpDocGenericParser
         }
     }
 
+    /**
+     * Parses a template declared in a generic argument, such as `T of Foo`, if one follows. Otherwise, the tokens stay
+     * where they are.
+     *
+     * @throws PhpDocSyntaxError
+     */
+    public static function templateDeclaration(PhpDocTokens $tokens): bool
+    {
+        if (!$tokens->is(PhpDocLexer::IDENTIFIER)) {
+            return false;
+        }
+        $name = $tokens->index;
+        $tokens->next();
+        $declared = self::keyword($tokens, ['of', 'as']);
+        if (!$declared) {
+            $tokens->index = $name;
+            return false;
+        }
+        // phpdoc-parser attaches the comments read so far to the template, not to its bound.
+        $tokens->state->flushComments();
+        PhpDocTypeParser::type($tokens);
+        return true;
+    }
+
     /** @throws PhpDocSyntaxError */
     private static function argument(PhpDocTokens $tokens): PhpDocType|null
     {
@@ -62,7 +86,8 @@ final class PhpDocGenericParser
             return null;
         }
         $variance = self::keyword($tokens, ['contravariant', 'covariant']);
-        $type = PhpDocTypeParser::type($tokens);
+        $declared = !$variance && self::templateDeclaration($tokens);
+        $type = $declared ? null : PhpDocTypeParser::type($tokens);
         return $variance ? null : $type;
     }
 
