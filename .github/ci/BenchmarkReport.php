@@ -62,7 +62,7 @@ final readonly class BenchmarkReport
                 }
             }
         }
-        if ($workloads === [] || $variants === []) {
+        if ($workloads === []) {
             throw new RuntimeException('No benchmark workloads discovered');
         }
         $identities = array_map(static fn(BenchmarkWorkload $workload): string => $workload->identity(), $workloads);

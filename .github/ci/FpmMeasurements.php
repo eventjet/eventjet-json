@@ -155,7 +155,7 @@ final class FpmMeasurements
                     $memory[] = $sample['peak_bytes'];
                     $requests[] = $sample;
                 }
-                if ($times === [] || $memory === []) {
+                if ($times === []) {
                     throw new RuntimeException('No PHP-FPM samples.');
                 }
                 $result[$name] = ['time_us' => $times, 'peak_bytes' => max($memory)];
