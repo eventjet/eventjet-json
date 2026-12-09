@@ -10,7 +10,7 @@ final class Triangle
     public int $version = 1;
 
     /**
-     * Repeats 'tri' so that a discriminator may declare one value twice in the same class.
+     * Repeats 'tri' so the tests cover a discriminator that declares one value twice.
      *
      * @param 'triangle'|'tri'|'delta'|'tri' $type
      */
