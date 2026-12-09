@@ -53,6 +53,30 @@ final class PhpDocGenericParser
     }
 
     /**
+     * Parses templates in angle brackets, such as the `<T, U of Foo>` of a callable type or a type alias, starting at
+     * `<`.
+     *
+     * @throws PhpDocSyntaxError
+     */
+    public static function templates(PhpDocTokens $tokens): void
+    {
+        $state = $tokens->state;
+        $tokens->next();
+        $more = true;
+        while ($more) {
+            $state->skipLineEnds();
+            self::template($tokens);
+            // phpdoc-parser attaches the comments read so far to the template.
+            $state->flushComments();
+            $state->skipLineEnds();
+            $more = $tokens->tryConsume(PhpDocLexer::COMMA);
+            $state->skipLineEnds();
+            $more = $more && !$tokens->is(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+        }
+        $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+    }
+
+    /**
      * Parses a template declared in a generic argument, such as `T of Foo`, if one follows. Otherwise, the tokens stay
      * where they are.
      *

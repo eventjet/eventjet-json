@@ -159,6 +159,15 @@ final class PhpDocTagCases
         yield 'a type alias with text' => [['@phan-type Foo = int text', '@param list<int> $value'], 'int'];
         yield 'a type alias without a type' => [['@phpstan-type Foo', '@param list<int> $value'], 'int'];
         yield 'a type alias without a name' => [['@phpstan-type = int', '@param list<int> $value'], 'int'];
+        yield 'a generic type alias' => [['@phpstan-type Foo<T> list<T>', '@param list<int> $value'], 'int'];
+        yield 'a type alias with template bounds' => [
+            ['@psalm-type Foo<T of int, U,> = list<T>', '@param list<int> $value'],
+            'int',
+        ];
+        yield 'a type alias with a comment after a template' => [
+            ['@phpstan-type Foo<T // c', '    >', '@param list<int>'],
+            null,
+        ];
         yield 'a type alias over lines' => [
             ['@phpstan-type Foo array{', '    int,', '}', '@param list<int> $value'],
             'int',

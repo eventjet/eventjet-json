@@ -74,6 +74,9 @@ final class PhpDocOtherTagValue
     public static function typeAlias(PhpDocTokens $tokens): null
     {
         $tokens->consume(PhpDocLexer::IDENTIFIER);
+        if ($tokens->is(PhpDocLexer::OPEN_ANGLE_BRACKET)) {
+            PhpDocGenericParser::templates($tokens);
+        }
         $tokens->tryConsume(PhpDocLexer::EQUAL);
         try {
             PhpDocTypeParser::type($tokens);
