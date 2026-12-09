@@ -48,8 +48,9 @@ final class PhpStanReader
      */
     public static function tags(string $doc): array
     {
-        $tokens = self::instance()->lexer->tokenize($doc);
-        $node = self::instance()->docComment($tokens);
+        $reader = self::instance();
+        $tokens = $reader->lexer->tokenize($doc);
+        $node = $reader->docComment($tokens);
         if ($node === null) {
             return [];
         }
@@ -67,15 +68,15 @@ final class PhpStanReader
     public static function type(string $source): PhpStanType
     {
         $reader = self::instance();
-        $tokens = $reader->lexer->tokenize($source);
-        $iterator = new TokenIterator($tokens);
+        $lexed = $reader->lexer->tokenize($source);
+        $tokens = new TokenIterator($lexed);
         try {
-            $type = $reader->types->parse($iterator);
+            $type = $reader->types->parse($tokens);
         } catch (ParserException) {
             return PhpStanType::none();
         }
-        $complete = $iterator->isCurrentTokenType(Lexer::TOKEN_END);
-        return $complete ? PhpStanTypeTranslator::translate($type, $tokens) : PhpStanType::none();
+        $complete = $tokens->isCurrentTokenType(Lexer::TOKEN_END);
+        return $complete ? PhpStanTypeTranslator::translate($type, $lexed) : PhpStanType::none();
     }
 
     private static function instance(): self
