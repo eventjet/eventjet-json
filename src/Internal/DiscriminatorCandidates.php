@@ -90,11 +90,10 @@ final readonly class DiscriminatorCandidates
             $name = $class->getName();
             foreach ($values as $value) {
                 $key = var_export($value, return: true);
-                $tag = [$value, $name];
-                if (($tags[$key] ?? $tag) !== $tag) {
+                if (($tags[$key][1] ?? $name) !== $name) {
                     return null;
                 }
-                $tags[$key] = $tag;
+                $tags[$key] = [$value, $name];
             }
         }
         return array_values($tags);
