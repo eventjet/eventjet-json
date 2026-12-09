@@ -20,8 +20,8 @@ use const INF;
  * A literal value in PHPDoc, such as `'draft'`, `42`, `true`, or a backed enum case. The name spells the literal in
  * union types and error messages.
  *
- * Only plain decimal numbers are literals, because PHP and PHPStan read others differently: PHPStan casts `0x10` and
- * `052` to 0 and 52, clamps integers beyond PHP's range, and reads `1e999` as infinity.
+ * Only plain decimal numbers are literals, because PHP and PHPStan read others differently: PHPStan before 2.4.0 casts
+ * `0x10` and `052` to 0 and 52, and every version clamps integers beyond PHP's range and reads `1e999` as infinity.
  *
  * @internal
  */

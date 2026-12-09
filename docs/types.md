@@ -872,9 +872,10 @@ classes or interfaces.
 
 ### Number literals
 
-PHPStan reads some number literals differently from PHP: it reads `0x10` as 0
-and `052` as 52, and it caps integers beyond PHP's range. So a declaration with
-any of these is unsupported, and the error asks for a plain decimal number:
+PHPStan reads some number literals differently from PHP: it caps integers
+beyond PHP's range, and versions before 2.4.0 read `0x10` as 0 and `052` as 52.
+So a declaration with any of these is unsupported, and the error asks for a
+plain decimal number:
 
 - hexadecimal, binary, and octal integers, such as `0x2a`, `0b101`, `0o52`, and
   `052`
