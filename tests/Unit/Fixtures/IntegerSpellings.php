@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Unit\Fixtures;
 
-use Random\Engine\Mt19937;
-use Random\Randomizer;
+use Eventjet\Json\Test\Parity\Corpus\Dice;
 
 use function abs;
-use function count;
 use function sprintf;
 use function strtoupper;
 use function substr;
@@ -27,17 +25,17 @@ final readonly class IntegerSpellings
     private const string DIGITS = '0123456789abcdef';
     private const array FORMATS = [2 => '%b', 8 => '%o', 10 => '%u', 16 => '%x'];
 
-    /** How many digits the magnitude of PHP_INT_MIN, 2^63, has in each base. */
-    private const array MINIMUM_LENGTHS = [2 => 64, 8 => 22, 10 => 19, 16 => 16];
+    /** How many digits the magnitude of PHP_INT_MIN, 2^63, has in each base. Every longer magnitude is beyond range. */
+    private const array MIN_MAGNITUDE_LENGTHS = [2 => 64, 8 => 22, 10 => 19, 16 => 16];
 
     /** @var array<2|8|10|16, non-empty-list<string>> */
     private const array PREFIXES = [2 => ['0b', '0B'], 8 => ['0o', '0O', '0'], 10 => [''], 16 => ['0x', '0X']];
 
-    private Randomizer $random;
+    private Dice $dice;
 
     public function __construct()
     {
-        $this->random = new Randomizer(new Mt19937(20_261_209));
+        $this->dice = new Dice(20_261_209);
     }
 
     /** @return list<array{string, int|null}> */
@@ -46,15 +44,15 @@ final readonly class IntegerSpellings
         $spellings = [];
         foreach (self::PREFIXES as $base => $prefixes) {
             $spell = fn(string $sign, string $digits): string => $sign . $this->spell($prefixes, $base, $digits);
-            $minimum = self::magnitude(PHP_INT_MIN, $base);
+            $minMagnitude = self::magnitude(PHP_INT_MIN, $base);
             $spellings[] = [$spell('', self::magnitude(PHP_INT_MAX, $base)), PHP_INT_MAX];
-            $spellings[] = [$spell('-', $minimum), PHP_INT_MIN];
-            $spellings[] = [$spell($this->pick(['', '+']), $minimum), null];
-            $spellings[] = [$spell('-', self::increment($minimum)), null];
+            $spellings[] = [$spell('-', $minMagnitude), PHP_INT_MIN];
+            $spellings[] = [$spell($this->dice->pick(['', '+']), $minMagnitude), null];
+            $spellings[] = [$spell('-', self::increment($minMagnitude)), null];
             for ($i = 0; $i < $perBase; $i++) {
                 $value = $this->value();
                 $spellings[] = [$spell($this->sign($value), self::magnitude($value, $base)), $value];
-                $spellings[] = [$spell($this->pick(['', '+', '-']), $this->beyondRange($base)), null];
+                $spellings[] = [$spell($this->dice->pick(['', '+', '-']), $this->beyondRange($base)), null];
             }
         }
         return $spellings;
@@ -71,19 +69,19 @@ final readonly class IntegerSpellings
     }
 
     /** Adds 1 to the magnitude of 2^63, whose last digit is 0 in bases 2, 8, and 16, and 8 in base 10. */
-    private static function increment(string $minimum): string
+    private static function increment(string $minMagnitude): string
     {
-        return substr($minimum, offset: 0, length: -1) . (string) ((int) substr($minimum, offset: -1) + 1);
+        return substr($minMagnitude, offset: 0, length: -1) . (string) ((int) substr($minMagnitude, offset: -1) + 1);
     }
 
     private function value(): int
     {
-        $range = $this->random->getInt(min: 0, max: 3);
+        $range = $this->dice->int(min: 0, max: 3);
         return match ($range) {
-            0 => $this->random->getInt(min: -1_000, max: 1_000),
-            1 => $this->random->getInt(PHP_INT_MAX - 1_000, PHP_INT_MAX),
-            2 => $this->random->getInt(PHP_INT_MIN, PHP_INT_MIN + 1_000),
-            default => $this->random->getInt(PHP_INT_MIN, PHP_INT_MAX),
+            0 => $this->dice->int(min: -1_000, max: 1_000),
+            1 => $this->dice->int(PHP_INT_MAX - 1_000, PHP_INT_MAX),
+            2 => $this->dice->int(PHP_INT_MIN, PHP_INT_MIN + 1_000),
+            default => $this->dice->int(PHP_INT_MIN, PHP_INT_MAX),
         };
     }
 
@@ -91,8 +89,8 @@ final readonly class IntegerSpellings
     {
         return match (true) {
             $value < 0 => '-',
-            $value === 0 => $this->pick(['', '+', '-']),
-            default => $this->pick(['', '+']),
+            $value === 0 => $this->dice->pick(['', '+', '-']),
+            default => $this->dice->pick(['', '+']),
         };
     }
 
@@ -104,8 +102,12 @@ final readonly class IntegerSpellings
     private function beyondRange(int $base): string
     {
         $digits = substr(self::DIGITS, offset: 0, length: $base);
-        $first = substr($digits, offset: $this->random->getInt(min: 1, max: $base - 1), length: 1);
-        return $first . $this->random->getBytesFromString($digits, self::MINIMUM_LENGTHS[$base]);
+        $first = substr($digits, offset: $this->dice->int(min: 1, max: $base - 1), length: 1);
+        $rest = '';
+        for ($i = 0; $i < self::MIN_MAGNITUDE_LENGTHS[$base]; $i++) {
+            $rest .= substr($digits, offset: $this->dice->int(min: 0, max: $base - 1), length: 1);
+        }
+        return $first . $rest;
     }
 
     /**
@@ -115,17 +117,7 @@ final readonly class IntegerSpellings
      */
     private function spell(array $prefixes, int $base, string $digits): string
     {
-        $zeros = $base === 10 ? '' : $this->pick(['', '0', '00', '000']);
-        return $this->pick($prefixes) . $zeros . $this->pick([$digits, strtoupper($digits)]);
-    }
-
-    /**
-     * @template T
-     * @param non-empty-list<T> $items
-     * @return T
-     */
-    private function pick(array $items): mixed
-    {
-        return $items[$this->random->getInt(min: 0, max: count($items) - 1)] ?? $items[0];
+        $zeros = $base === 10 ? '' : $this->dice->pick(['', '0', '00', '000']);
+        return $this->dice->pick($prefixes) . $zeros . $this->dice->pick([$digits, strtoupper($digits)]);
     }
 }

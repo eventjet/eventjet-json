@@ -30,7 +30,8 @@ final class NumberLiterals
         $notOctal = preg_match('/\A[+-]?0[0-9]*[89]/', $number->literal) === 1;
         return match (true) {
             is_int($number->value) && $notOctal => 'an integer with a leading zero and the digit 8 or 9',
-            is_int($number->value) && (string) $number->value !== $number->name => 'an integer beyond PHP\'s range',
+            is_int($number->value) && (string) $number->value !== $number->parserSpelling
+                => 'an integer beyond PHP\'s range',
             is_float($number->value) && !is_finite($number->value) => 'a float that does not fit',
             $number->bound && is_float($number->value) => 'a range bound that is not an integer',
             default => null,
