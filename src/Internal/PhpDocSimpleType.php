@@ -9,7 +9,7 @@ use function preg_match_all;
 use function substr_count;
 
 /**
- * Parses a single-line type for {@see PhpDocSimpleTags}: names, generics, unions, decimal integers in PHP's range,
+ * Parses a single-line type for {@see PhpDocSimpleTags}: names, generics, unions, unprefixed integers in PHP's range,
  * quoted strings without escapes, and class constants such as `Foo::BAR`. Returns null for any other type, which then
  * needs the full parser, for the names `covariant` and `contravariant`, and for types with 64 or more `<`.
  *

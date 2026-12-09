@@ -56,6 +56,14 @@ final class TupleDeclarationErrorCases
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        yield 'tuple indices must be integers' => [
+            '{}',
+            CollectionDeclarationFixture::create('array', 'array{a: int}', 'var'),
+            'Could not create '
+                . CollectionDeclarationFixture::create('array', 'array{a: int}', 'var')
+                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            DecodeErrorKind::UnsupportedDeclaration,
+        ];
         yield 'tuple union rejects a generic null declaration' => [
             '{}',
             CollectionDeclarationFixture::create('array', 'list<array{0: int}|null<string>>', 'param'),

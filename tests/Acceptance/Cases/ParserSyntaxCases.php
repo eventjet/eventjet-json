@@ -94,10 +94,10 @@ final class ParserSyntaxCases
             ]),
         ];
         yield 'numbers that PHP and PHPStan read differently are unsupported' => [
-            'int<0x10, max>|int<+5, max>',
+            'int<1e999, max>|int<+5, 0x10>',
             new PhpDocType('|', [
-                new PhpDocType('int', [new PhpDocType('0x10', unsupportedNumber: '0x10'), new PhpDocType('max')]),
-                new PhpDocType('int', [self::literal(5, '+5'), new PhpDocType('max')]),
+                new PhpDocType('int', [new PhpDocType('1e999', unsupportedNumber: '1e999'), new PhpDocType('max')]),
+                new PhpDocType('int', [self::literal(5, '+5'), self::literal(16, '0x10')]),
             ]),
         ];
         yield from ParserDepthCases::types();

@@ -9,13 +9,14 @@ use RuntimeException;
 
 use function array_map;
 use function sprintf;
+use function str_repeat;
 use function str_replace;
 
 use const PHP_INT_MAX;
 
 /**
  * Number literals that PHP and PHPStan read differently are rejected wherever they appear, as are integer range bounds
- * that are not plain decimal integers.
+ * that are not integers.
  *
  * @internal
  */
@@ -80,13 +81,19 @@ final class NumberLiteralErrorCases
     /** @return iterable<array{string, string, string}> */
     private static function declarations(): iterable
     {
-        $unsigned = ['0x2a', '0X2A', '0b101', '0B1', '0o52', '0O7', '052', '00', '09'];
+        $unsigned = [
+            '089',
+            '09',
+            '0_8',
+            '0x8000000000000001',
+            '0B1' . str_repeat('0', times: 64),
+            '0o1000000000000000000001',
+        ];
         $integers = [
             ...$unsigned,
             ...array_map(static fn(string $integer): string => '-' . $integer, $unsigned),
             ...array_map(static fn(string $integer): string => '+' . $integer, $unsigned),
-            '0x2_a',
-            '0_7',
+            '01000000000000000000001',
             (string) PHP_INT_MAX . '0',
             '9223372036854775808',
             '-9223372036854775809',
@@ -94,7 +101,7 @@ final class NumberLiteralErrorCases
         $groups = [
             [self::LITERAL_DECLARATIONS, [...$integers, '1e999', '-1E999', '1_0e99_9', '.1e999']],
             [self::KEY_DECLARATIONS, $integers],
-            [self::BOUND_DECLARATIONS, ['0x10', '+5', '+0', '052', '1.5', '-1e3', '99999999999999999999', '1e999']],
+            [self::BOUND_DECLARATIONS, ['089', '0x8000000000000000', '1.5', '-1e3', '99999999999999999999', '1e999']],
         ];
         foreach ($groups as [$declarations, $literals]) {
             foreach ($literals as $literal) {

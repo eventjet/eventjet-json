@@ -27,7 +27,7 @@ final readonly class PhpDocTupleEntry
     {
         $required = 0;
         foreach ($entries as $index => $entry) {
-            $positional = $entry->key === null || $entry->key->name === (string) $index;
+            $positional = $entry->key === null || $entry->key->literal?->value === $index;
             if (!$positional || $required < $index && !$entry->optional) {
                 return null;
             }

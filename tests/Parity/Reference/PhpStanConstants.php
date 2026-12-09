@@ -74,11 +74,11 @@ final class PhpStanConstants
         }
         if ($node instanceof ConstExprIntegerNode) {
             $source = $this->source($node);
-            $this->numbers[] = new PhpStanNumber($source, (int) $node->value, $bound);
+            $this->numbers[] = new PhpStanNumber($source, $node->value, (int) $node->value, $bound);
             return $source;
         }
         if ($node instanceof ConstExprFloatNode) {
-            $this->numbers[] = new PhpStanNumber($node->value, floatval($node->value), $bound);
+            $this->numbers[] = new PhpStanNumber($node->value, $node->value, floatval($node->value), $bound);
         }
         return (string) $node;
     }
