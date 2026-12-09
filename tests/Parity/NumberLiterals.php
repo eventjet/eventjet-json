@@ -16,8 +16,9 @@ use function sprintf;
 use function var_export;
 
 /**
- * Checks the number literals of a type. The decoder deliberately rejects the literals that PHP and PHPStan read
- * differently, as documented in docs/types.md. Every other literal must have the value that PHPStan gives it.
+ * Checks the number literals of a type. The decoder deliberately rejects the literals that PHP cannot read as written,
+ * and range bounds that are not integers, as documented in docs/types.md. Every other literal must have the value that
+ * PHPStan gives it.
  *
  * @internal
  */

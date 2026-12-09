@@ -837,8 +837,8 @@ The decoder reads doc comments with PHPStan's PHPDoc syntax: the grammar of
 phpstan/phpdoc-parser 2.x as PHPStan 2.x configures it, without runtime
 dependencies. It deliberately differs in two ways:
 
-- Number literals that PHP and PHPStan read differently are rejected. See
-  [Number literals](#number-literals).
+- Number literals that PHP cannot read as written, and integer range bounds
+  that are not integers, are rejected. See [Number literals](#number-literals).
 - `non-empty-map<string, T>` is an alias for `non-empty-array<string, T>`.
 
 The `parity` test suite compares this with phpdoc-parser itself. See
@@ -883,16 +883,17 @@ different value than the one the decoder accepts.
 [ADR 0008](adr/0008-accept-integer-literals-of-any-base.md) explains why the
 decoder accepts them without requiring PHPStan 2.4.0.
 
-PHP and PHPStan read some number literals differently in every version. A
-declaration with any of these is unsupported, and the error asks for a plain
-decimal number:
+A number literal must mean exactly what PHP reads. A declaration with any of
+these is unsupported:
 
-- integers beyond PHP's integer range, such as `9223372036854775808`, which
-  PHPStan caps
 - integers with a leading zero and the digit 8 or 9, such as `089`, which PHP
   rejects
-- floats that do not fit, such as `1e999`
-- integer range bounds that are not integers, such as `int<1.5, max>`
+- integers beyond PHP's integer range, such as `9223372036854775808`, which PHP
+  reads as a float and PHPStan caps
+- floats that do not fit, such as `1e999`, which PHP reads as infinity
+
+Write an integer within PHP's integer range or a finite float instead. Integer
+range bounds must be integers, so `int<1.5, max>` is unsupported too.
 
 ### Keywords
 

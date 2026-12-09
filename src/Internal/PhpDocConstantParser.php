@@ -8,8 +8,8 @@ use function str_replace;
 
 /**
  * Parses constant expressions with phpstan/phpdoc-parser 2.x's grammar and returns them as types: literals such as
- * `'foo'` or `42`, and names such as `true` or `Foo::BAR`. A number that PHP and PHPStan read differently is no literal,
- * and its type records it as unsupported.
+ * `'foo'` or `42`, and names such as `true` or `Foo::BAR`. A number that PHP cannot read as written is no literal, and
+ * its type records it as unsupported.
  *
  * @internal
  */
@@ -62,8 +62,8 @@ final class PhpDocConstantParser
     }
 
     /**
-     * Reads a number token. A number that PHP and PHPStan can read differently is no literal, and its type records it
-     * as unsupported.
+     * Reads a number token. A number that PHP cannot read as written is no literal, and its type records it as
+     * unsupported.
      */
     public static function number(PhpDocTokens $tokens): PhpDocType
     {

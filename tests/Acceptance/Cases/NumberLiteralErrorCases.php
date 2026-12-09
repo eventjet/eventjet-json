@@ -15,8 +15,8 @@ use function str_replace;
 use const PHP_INT_MAX;
 
 /**
- * Number literals that PHP and PHPStan read differently are rejected wherever they appear, as are integer range bounds
- * that are not integers.
+ * Number literals that PHP cannot read as written are rejected wherever they appear, as are integer range bounds that
+ * are not integers.
  *
  * @internal
  */
@@ -54,7 +54,7 @@ final class NumberLiteralErrorCases
                 . $class
                 . ' from the JSON object: Field value uses unsupported number literal '
                 . str_replace('_', replace: '', subject: $literal)
-                . ', which PHP and PHPStan can read differently. Use a plain decimal number, such as 42, -7, or 1.5.',
+                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float. Use an integer as a range bound.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
     }

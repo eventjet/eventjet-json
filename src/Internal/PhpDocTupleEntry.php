@@ -7,7 +7,7 @@ namespace Eventjet\Json\Internal;
 /** @internal */
 final readonly class PhpDocTupleEntry
 {
-    /** The first number in the key or type that PHP and PHPStan can read differently. See {@see PhpDocType}. */
+    /** The first number in the key or type that makes the declaration unsupported. See {@see PhpDocType}. */
     public string|null $unsupportedNumber;
 
     public function __construct(

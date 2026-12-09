@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Eventjet\Json\Test\Parity\Corpus;
 
 /**
- * Builds number and string literals and constants for {@see GrammarTypes}, including the spellings that PHP and PHPStan
- * read differently and invalid ones.
+ * Builds number and string literals and constants for {@see GrammarTypes}, including the spellings that PHP cannot read
+ * as written and invalid ones.
  *
  * @internal
  */
@@ -33,6 +33,16 @@ final readonly class GrammarLiterals
         '00',
         '-0',
         '0_1',
+        '089',
+        '09',
+        '0_8',
+        '+0b1',
+        '0x7FFF_FFFF_FFFF_FFFF',
+        '0x8000000000000000',
+        '-0x8000000000000000',
+        '-0x8000000000000001',
+        '0b10000000000000000000000000000000000000000000000000000000000000000',
+        '0o1000000000000000000001',
     ];
 
     private const array FLOATS = [

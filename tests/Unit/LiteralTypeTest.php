@@ -51,6 +51,7 @@ use Eventjet\Json\Internal\TypeCompiler;
 use Eventjet\Json\Internal\UnionBuilder;
 use Eventjet\Json\Internal\UnionConflicts;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
+use Eventjet\Json\Test\Unit\Fixtures\IntegerSpellings;
 use Eventjet\Json\Test\Unit\Fixtures\ThrownDecodeError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -64,8 +65,6 @@ use function array_keys;
 
 use const INF;
 use const NAN;
-use const PHP_INT_MAX;
-use const PHP_INT_MIN;
 
 #[CoversClass(PhpDocLiteral::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
@@ -426,27 +425,7 @@ final class LiteralTypeTest extends TestCase
     public function testIntegerBoundariesAndNotation(): void
     {
         foreach ([
-            ['0', 0],
-            ['-0', 0],
-            ['+42', 42],
-            ['-42', -42],
-            ['42', 42],
-            [(string) PHP_INT_MIN, PHP_INT_MIN],
-            [(string) PHP_INT_MAX, PHP_INT_MAX],
-            ['9223372036854775808', null],
-            ['-9223372036854775809', null],
-            ['92233720368547758070', null],
-            ['-92233720368547758080', null],
-            ['0X2A', 42],
-            ['0x002a', 42],
-            ['-0b101010', -42],
-            ['+0O52', 42],
-            ['052', 42],
-            ['00', 0],
-            ['0x7fffffffffffffff', PHP_INT_MAX],
-            ['-0x8000000000000000', PHP_INT_MIN],
-            ['0x8000000000000000', null],
-            ['-0o1000000000000000000001', null],
+            ...new IntegerSpellings()->generate(perBase: 500),
             ['089', null],
             ['-09', null],
             ['0b2', null],

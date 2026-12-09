@@ -9,9 +9,9 @@ use function preg_match_all;
 use function substr_count;
 
 /**
- * Parses a single-line type for {@see PhpDocSimpleTags}: names, generics, unions, unprefixed integers in PHP's range,
- * quoted strings without escapes, and class constants such as `Foo::BAR`. Returns null for any other type, which then
- * needs the full parser, for the names `covariant` and `contravariant`, and for types with 64 or more `<`.
+ * Parses a single-line type for {@see PhpDocSimpleTags}: names, generics, unions, unprefixed integers that PHP reads as
+ * written, quoted strings without escapes, and class constants such as `Foo::BAR`. Returns null for any other type,
+ * which then needs the full parser, for the names `covariant` and `contravariant`, and for types with 64 or more `<`.
  *
  * @internal
  */
@@ -103,7 +103,7 @@ final class PhpDocSimpleType
         return $generic ? $this->generic($name) : new PhpDocType($name);
     }
 
-    /** Returns an integer literal. The full parser reports an integer that PHP and PHPStan can read differently. */
+    /** Returns an integer literal. The full parser reports an integer that PHP cannot read as written. */
     private static function integer(string $value): PhpDocType|null
     {
         $literal = PhpDocLiteral::integer($value);

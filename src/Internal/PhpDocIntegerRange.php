@@ -27,7 +27,7 @@ final class PhpDocIntegerRange
             return false;
         }
         foreach ($type->arguments as $index => $bound) {
-            $valid = $bound->isPlainName($index === 0 ? 'min' : 'max') || self::isNumberBound($bound->literal);
+            $valid = $bound->isPlainName($index === 0 ? 'min' : 'max') || is_int($bound->literal?->value);
             if (!$valid) {
                 return false;
             }
@@ -36,8 +36,7 @@ final class PhpDocIntegerRange
     }
 
     /**
-     * Returns the first number in the arguments of `int<…, …>` that PHP and PHPStan can read differently, or that is no
-     * valid bound.
+     * Returns the first number in the arguments of `int<…, …>` that PHP cannot read as written, or that is no integer.
      */
     public static function unsupportedNumber(PhpDocType $range): string|null
     {
@@ -48,10 +47,5 @@ final class PhpDocIntegerRange
             }
         }
         return null;
-    }
-
-    private static function isNumberBound(PhpDocLiteral|null $literal): bool
-    {
-        return $literal !== null && is_int($literal->value);
     }
 }

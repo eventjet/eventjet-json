@@ -22,9 +22,9 @@ use const INF;
  * A literal value in PHPDoc, such as `'draft'`, `42`, `true`, or a backed enum case. The name spells the literal in
  * union types and error messages.
  *
- * Numbers are no literals if PHP and every PHPStan version read them differently: PHPStan clamps integers beyond PHP's
- * range and reads `1e999` as infinity, and PHP rejects `089`. PHPStan before 2.4.0 reads `0x10` and `052` as 0 and 52,
- * but these are literals anyway; see docs/adr/0008-accept-integer-literals-of-any-base.md.
+ * A number is a literal only if PHP reads it as exactly the value written. PHP rejects `089`, reads integers beyond its
+ * range as floats, and reads `1e999` as infinity. PHPStan before 2.4.0 reads `0x10` and `052` as 0 and 52, but these
+ * are literals anyway; see docs/adr/0008-accept-integer-literals-of-any-base.md.
  *
  * @internal
  */
