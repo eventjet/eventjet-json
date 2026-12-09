@@ -79,17 +79,15 @@ final class PhpDocArrayShapeParser
         $tokens->next();
         $state->skipLineEnds();
         // A template declared by the key, such as `K of key-of<Foo>`, needs the value type to follow.
-        $declared = PhpDocGenericParser::templateDeclaration($tokens);
-        if ($declared) {
-            $state->skipLineEnds();
-            $tokens->consume(PhpDocLexer::COMMA);
-            self::value($tokens);
-            $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
-            return;
+        $declared = PhpDocGenericParser::tryTemplateDeclaration($tokens);
+        if (!$declared) {
+            PhpDocTypeParser::type($tokens);
         }
-        PhpDocTypeParser::type($tokens);
         $state->skipLineEnds();
-        $keyed = $tokens->tryConsume(PhpDocLexer::COMMA);
+        if ($declared) {
+            $tokens->consume(PhpDocLexer::COMMA);
+        }
+        $keyed = $declared || $tokens->tryConsume(PhpDocLexer::COMMA);
         if ($keyed) {
             self::value($tokens);
         }
@@ -103,23 +101,21 @@ final class PhpDocArrayShapeParser
      */
     private static function unsealedList(PhpDocTokens $tokens): void
     {
-        $state = $tokens->state;
         $tokens->next();
-        $state->skipLineEnds();
-        PhpDocTypeParser::type($tokens);
-        $state->skipLineEnds();
+        self::value($tokens);
         $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
     }
 
     /**
-     * Parses the value type that follows the key of an unsealed array.
+     * Parses the value type of an unsealed shape, with the line ends around it.
      *
      * @throws PhpDocSyntaxError
      */
     private static function value(PhpDocTokens $tokens): void
     {
-        $tokens->state->skipLineEnds();
+        $state = $tokens->state;
+        $state->skipLineEnds();
         PhpDocTypeParser::type($tokens);
-        $tokens->state->skipLineEnds();
+        $state->skipLineEnds();
     }
 }

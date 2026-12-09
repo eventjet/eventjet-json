@@ -48,7 +48,13 @@ final readonly class GrammarShapes
         }
         $unsealed = $this->dice->chance(8);
         if ($unsealed) {
-            $items[] = $this->dice->pick(['...', '...<int>', '...<int, string>', '... <string>']);
+            $declared =
+                '...<'
+                . $this->types->templateDeclaration(60)
+                . $this->types->type($depth + 1)
+                . $this->dice->either(70, ',' . $this->types->space() . $this->types->type($depth + 1))
+                . '>';
+            $items[] = $this->dice->pick(['...', '...<int>', '...<int, string>', '... <string>', $declared]);
         }
         $kind = $this->dice->pick(['array', 'array', 'list', 'non-empty-array', 'non-empty-list', 'object', 'Array']);
         $open = $this->dice->either(6, ' {', '{');

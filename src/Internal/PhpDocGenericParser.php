@@ -82,7 +82,7 @@ final class PhpDocGenericParser
      *
      * @throws PhpDocSyntaxError
      */
-    public static function templateDeclaration(PhpDocTokens $tokens): bool
+    public static function tryTemplateDeclaration(PhpDocTokens $tokens): bool
     {
         if (!$tokens->is(PhpDocLexer::IDENTIFIER)) {
             return false;
@@ -96,7 +96,7 @@ final class PhpDocGenericParser
             return false;
         }
         $tokens->next();
-        $tokens->next();
+        self::keyword($tokens, ['of', 'as']);
         // phpdoc-parser attaches the comments read so far to the template, not to its bound.
         $state->flushComments();
         PhpDocTypeParser::type($tokens);
@@ -117,7 +117,7 @@ final class PhpDocGenericParser
             PhpDocTypeParser::type($tokens);
             return null;
         }
-        $declared = self::templateDeclaration($tokens);
+        $declared = self::tryTemplateDeclaration($tokens);
         return $declared ? null : PhpDocTypeParser::type($tokens);
     }
 

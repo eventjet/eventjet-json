@@ -9,7 +9,11 @@ final class Triangle
     /** @var 1 */
     public int $version = 1;
 
-    /** @param 'triangle'|'tri'|'delta' $type */
+    /**
+     * Repeats 'tri' so the tests cover a discriminator that declares one value twice.
+     *
+     * @param 'triangle'|'tri'|'delta'|'tri' $type
+     */
     public function __construct(
         public string $type,
         public int $base,
