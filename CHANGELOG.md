@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/eventjet/eventjet-json/compare/v1.3.0...v1.4.0) (2026-12-09)
+
+
+### Features
+
+* Accept integer literals of any base in PHPDoc types ([#134](https://github.com/eventjet/eventjet-json/issues/134)) ([72f5799](https://github.com/eventjet/eventjet-json/commit/72f579905b43b174af88fda60c8c8f656e99267a))
+* Read doc comments like phpdoc-parser 2.6.1 ([#132](https://github.com/eventjet/eventjet-json/issues/132)) ([4a6593c](https://github.com/eventjet/eventjet-json/commit/4a6593cfef2cf27b9dab8a12acec4744fe663348))
+
+
+### Bug Fixes
+
+* Reject JSON numbers that overflow PHP floats ([#111](https://github.com/eventjet/eventjet-json/issues/111)) ([13f60c3](https://github.com/eventjet/eventjet-json/commit/13f60c39c678b87aa90b4bcf7bb1a1a21daff285))
+
+
+### Code Refactoring
+
+* Satisfy PHPStan 2.3.7 and mago 1.62 ([#131](https://github.com/eventjet/eventjet-json/issues/131)) ([732acc2](https://github.com/eventjet/eventjet-json/commit/732acc230db26319a621510f1eb8d5a88d0dfda9))
+
+
+### Miscellaneous Chores
+
+* **deps-dev:** update phpstan/phpdoc-parser requirement from 2.4.0 to 2.4.1 in the development-tools group ([#122](https://github.com/eventjet/eventjet-json/issues/122)) ([150fed1](https://github.com/eventjet/eventjet-json/commit/150fed11b9f7388a6ccf997072d460da3d4a4055))
+
 ## [1.3.0](https://github.com/eventjet/eventjet-json/compare/v1.2.0...v1.3.0) (2026-11-05)
 
 
