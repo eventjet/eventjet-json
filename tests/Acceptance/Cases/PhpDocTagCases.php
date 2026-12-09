@@ -451,6 +451,7 @@ final class PhpDocTagCases
         yield 'list{int, ...<K of int, string>}' => false;
         yield 'array{int, ...,}' => true;
         yield "array{int, ...<\n *     int,\n *     string\n * >}" => true;
+        yield "list{int, ...<\n *     string\n * >}" => true;
         yield 'array{int, ... }' => true;
         yield 'array{int, ...<string>, int}' => false;
         yield 'array{int}[]' => true;

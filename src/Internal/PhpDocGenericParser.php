@@ -87,15 +87,18 @@ final class PhpDocGenericParser
         if (!$tokens->is(PhpDocLexer::IDENTIFIER)) {
             return false;
         }
-        $name = $tokens->index;
+        $state = $tokens->state;
+        $state->push();
         $tokens->next();
         $declared = self::keyword($tokens, ['of', 'as']);
+        $state->rollback();
         if (!$declared) {
-            $tokens->index = $name;
             return false;
         }
+        $tokens->next();
+        $tokens->next();
         // phpdoc-parser attaches the comments read so far to the template, not to its bound.
-        $tokens->state->flushComments();
+        $state->flushComments();
         PhpDocTypeParser::type($tokens);
         return true;
     }
@@ -110,9 +113,12 @@ final class PhpDocGenericParser
             return null;
         }
         $variance = self::keyword($tokens, ['contravariant', 'covariant']);
-        $declared = !$variance && self::templateDeclaration($tokens);
-        $type = $declared ? null : PhpDocTypeParser::type($tokens);
-        return $variance ? null : $type;
+        if ($variance) {
+            PhpDocTypeParser::type($tokens);
+            return null;
+        }
+        $declared = self::templateDeclaration($tokens);
+        return $declared ? null : PhpDocTypeParser::type($tokens);
     }
 
     /**

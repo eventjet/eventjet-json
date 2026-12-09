@@ -62,26 +62,64 @@ final class PhpDocArrayShapeParser
         $state = $tokens->state;
         $state->skipLineEnds();
         if ($tokens->is(PhpDocLexer::OPEN_ANGLE_BRACKET)) {
-            $tokens->next();
-            $state->skipLineEnds();
-            // A template declared by the key, such as `K of key-of<Foo>`, needs the value type to follow.
-            $declared = $kind === 'array' && PhpDocGenericParser::templateDeclaration($tokens);
-            if (!$declared) {
-                PhpDocTypeParser::type($tokens);
-            }
-            $state->skipLineEnds();
-            if ($declared) {
-                $tokens->consume(PhpDocLexer::COMMA);
-            }
-            $keyed = $declared || $kind === 'array' && $tokens->tryConsume(PhpDocLexer::COMMA);
-            if ($keyed) {
-                $state->skipLineEnds();
-                PhpDocTypeParser::type($tokens);
-                $state->skipLineEnds();
-            }
-            $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+            $kind === 'array' ? self::unsealedArray($tokens) : self::unsealedList($tokens);
             $state->skipLineEnds();
         }
         $tokens->tryConsume(PhpDocLexer::COMMA);
+    }
+
+    /**
+     * Parses `<int, string>`, `<K of int, string>`, or `<string>`, starting at `<`.
+     *
+     * @throws PhpDocSyntaxError
+     */
+    private static function unsealedArray(PhpDocTokens $tokens): void
+    {
+        $state = $tokens->state;
+        $tokens->next();
+        $state->skipLineEnds();
+        // A template declared by the key, such as `K of key-of<Foo>`, needs the value type to follow.
+        $declared = PhpDocGenericParser::templateDeclaration($tokens);
+        if ($declared) {
+            $state->skipLineEnds();
+            $tokens->consume(PhpDocLexer::COMMA);
+            self::value($tokens);
+            $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+            return;
+        }
+        PhpDocTypeParser::type($tokens);
+        $state->skipLineEnds();
+        $keyed = $tokens->tryConsume(PhpDocLexer::COMMA);
+        if ($keyed) {
+            self::value($tokens);
+        }
+        $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+    }
+
+    /**
+     * Parses `<string>`, starting at `<`.
+     *
+     * @throws PhpDocSyntaxError
+     */
+    private static function unsealedList(PhpDocTokens $tokens): void
+    {
+        $state = $tokens->state;
+        $tokens->next();
+        $state->skipLineEnds();
+        PhpDocTypeParser::type($tokens);
+        $state->skipLineEnds();
+        $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
+    }
+
+    /**
+     * Parses the value type that follows the key of an unsealed array.
+     *
+     * @throws PhpDocSyntaxError
+     */
+    private static function value(PhpDocTokens $tokens): void
+    {
+        $tokens->state->skipLineEnds();
+        PhpDocTypeParser::type($tokens);
+        $tokens->state->skipLineEnds();
     }
 }
