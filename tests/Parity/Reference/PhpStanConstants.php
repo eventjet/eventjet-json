@@ -12,7 +12,9 @@ use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 
+use function assert;
 use function floatval;
+use function is_int;
 use function str_replace;
 use function strtr;
 
@@ -34,8 +36,8 @@ final class PhpStanConstants
     ) {}
 
     /**
-     * Returns the name of a constant expression. Integers are in decimal, floats and constants keep their source
-     * spelling without digit separators, and strings are quoted with only the quote and backslashes escaped.
+     * Returns the name of a constant expression. Numbers and constants keep their source spelling without digit
+     * separators, and strings are quoted with only the quote and backslashes escaped.
      */
     public function name(ConstExprNode $node): string
     {
@@ -71,7 +73,9 @@ final class PhpStanConstants
             return $quote . strtr($node->value, ['\\' => '\\\\', $quote => '\\' . $quote]) . $quote;
         }
         if ($node instanceof ConstExprIntegerNode) {
-            $this->numbers[] = new PhpStanNumber($this->source($node), (int) $node->value, $bound);
+            $source = $this->source($node);
+            $this->numbers[] = new PhpStanNumber($source, (int) $node->value, $bound);
+            return $source;
         }
         if ($node instanceof ConstExprFloatNode) {
             $this->numbers[] = new PhpStanNumber($node->value, floatval($node->value), $bound);
@@ -82,8 +86,10 @@ final class PhpStanConstants
     /** Returns the source spelling of an integer without digit separators, which phpdoc-parser writes in decimal. */
     private function source(ConstExprIntegerNode $node): string
     {
-        /** @var int $start phpdoc-parser records it, because the reader asks for token indexes. */
+        /** @var mixed $start */
         $start = $node->getAttribute(Attribute::START_INDEX);
-        return str_replace('_', replace: '', subject: $this->tokens[$start][Lexer::VALUE_OFFSET] ?? $node->value);
+        $token = is_int($start) ? $this->tokens[$start] ?? null : null;
+        assert($token !== null, description: 'phpdoc-parser records token indexes because the reader asks for them.');
+        return str_replace('_', replace: '', subject: $token[Lexer::VALUE_OFFSET]);
     }
 }

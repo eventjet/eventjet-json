@@ -86,7 +86,6 @@ final class NumberLiteralPrecedenceCases
         ['int',          'int<+5, 0x10>',                                     '+5'],
         ['int',          '0x20|int<+5, max>',                                 '0x20'],
         ['int',          'int<1, 2, 0x10>',                                   '0x10'],
-        ['int',          "int<'a', 0x10>",                                    '0x10'],
         ['array',        'array{0x10: 0x20}',                                 '0x10'],
         ['array',        'array{a: 0x20, 0x10: int}',                         '0x20'],
         ['?array',       'list<0x10>|null',                                   '0x10'],

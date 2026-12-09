@@ -68,7 +68,6 @@ use const PHP_INT_MAX;
 use const PHP_INT_MIN;
 
 #[CoversClass(PhpDocLiteral::class)]
-#[CoversClass(\Eventjet\Json\Internal\PhpDocDecimal::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
 #[CoversClass(PhpDocConstantValues::class)]
 #[CoversClass(NamedTypeCompiler::class)]
