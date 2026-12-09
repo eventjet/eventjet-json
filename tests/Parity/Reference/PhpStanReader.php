@@ -22,7 +22,7 @@ use function array_slice;
 use function in_array;
 
 /**
- * Reads doc comments with phpstan/phpdoc-parser, set up the way PHPStan 2.3.1 sets it up. This is the reference that
+ * Reads doc comments with phpstan/phpdoc-parser, set up the way PHPStan 2.4.0 sets it up. This is the reference that
  * the decoder's PHPDoc reader must match.
  *
  * @internal
