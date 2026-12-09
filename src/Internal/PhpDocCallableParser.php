@@ -31,7 +31,7 @@ final class PhpDocCallableParser
     private static function callable(PhpDocTokens $tokens): void
     {
         if ($tokens->is(PhpDocLexer::OPEN_ANGLE_BRACKET)) {
-            self::templates($tokens);
+            PhpDocGenericParser::templates($tokens);
         }
         $tokens->consume(PhpDocLexer::OPEN_PARENTHESES);
         $tokens->state->skipLineEnds();
@@ -41,23 +41,6 @@ final class PhpDocCallableParser
         $tokens->consume(PhpDocLexer::CLOSE_PARENTHESES);
         $tokens->consume(PhpDocLexer::COLON);
         PhpDocCallableReturnParser::returnType($tokens);
-    }
-
-    /** @throws PhpDocSyntaxError */
-    private static function templates(PhpDocTokens $tokens): void
-    {
-        $state = $tokens->state;
-        $tokens->next();
-        $more = true;
-        while ($more) {
-            $state->skipLineEnds();
-            PhpDocGenericParser::template($tokens);
-            $state->skipLineEnds();
-            $more = $tokens->tryConsume(PhpDocLexer::COMMA);
-            $state->skipLineEnds();
-            $more = $more && !$tokens->is(PhpDocLexer::CLOSE_ANGLE_BRACKET);
-        }
-        $tokens->consume(PhpDocLexer::CLOSE_ANGLE_BRACKET);
     }
 
     /**

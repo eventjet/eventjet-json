@@ -93,12 +93,13 @@ final class ParserSyntaxCases
                 new PhpDocTupleEntry(new PhpDocType('int'), self::literal("a'b", "'a\\'b'")),
             ]),
         ];
-        yield 'numbers that PHP and PHPStan read differently are unsupported' => [
-            'int<0x10, max>|int<+5, max>',
-            new PhpDocType('|', [
-                new PhpDocType('int', [new PhpDocType('0x10', unsupportedNumber: '0x10'), new PhpDocType('max')]),
-                new PhpDocType('int', [self::literal(5, '+5'), new PhpDocType('max')]),
-            ]),
+        yield 'numbers that PHP cannot read as written are unsupported' => [
+            'int<1e999, max>',
+            new PhpDocType('int', [new PhpDocType('1e999', unsupportedNumber: '1e999'), new PhpDocType('max')]),
+        ];
+        yield 'range bounds may have a sign or a prefix' => [
+            'int<+5, 0x10>',
+            new PhpDocType('int', [self::literal(5, '+5'), self::literal(16, '0x10')]),
         ];
         yield from ParserDepthCases::types();
         yield from ParserGrammarCases::types();

@@ -31,6 +31,14 @@ final class LiteralSyntaxRoundTripCases
             }
         }
         yield from self::collectionUnions();
+        foreach (['param', 'var'] as $tag) {
+            yield 'integer shape keys of any base ' . $tag => [CollectionDeclarationFixture::object(
+                'array',
+                'array{0x0: int, 0b1: string}',
+                $tag,
+                [1, 'a'],
+            )];
+        }
     }
 
     /** @return list<array{string, string, string|int|float|bool|StringBackedStatus|null}> */
@@ -82,6 +90,15 @@ final class LiteralSyntaxRoundTripCases
             ['1_000_000', 'int', 1_000_000],
             [(string) PHP_INT_MIN, 'int', PHP_INT_MIN],
             [(string) PHP_INT_MAX, 'int', PHP_INT_MAX],
+            ['0x2A', 'int', 42],
+            ['-0b10_1010', 'int', -42],
+            ['+0O52', 'int', 42],
+            ['052', 'int', 42],
+            ['00', 'int', 0],
+            ['0x7FFF_FFFF_FFFF_FFFF', 'int', PHP_INT_MAX],
+            ['-0x8000000000000000', 'int', PHP_INT_MIN],
+            ['0x2a|0b1', 'int', 1],
+            ['int<+5, 0x10>', 'int', 7],
             ['3.0', 'float', 3.0],
             ['int<-5, 1_0>', 'int', -5],
             ['int<min, -0>|1', 'int', 1],

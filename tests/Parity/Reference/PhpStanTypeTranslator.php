@@ -32,9 +32,10 @@ final class PhpStanTypeTranslator
         private PhpStanConstants $constants,
     ) {}
 
-    public static function translate(TypeNode $type): PhpStanType
+    /** @param list<array{string, int, int}> $tokens The tokens that the type was parsed from. */
+    public static function translate(TypeNode $type, array $tokens): PhpStanType
     {
-        $translator = new self(new PhpStanConstants());
+        $translator = new self(new PhpStanConstants($tokens));
         $translated = $translator->type($type, depth: 0);
         return $translated === null
             ? PhpStanType::none()

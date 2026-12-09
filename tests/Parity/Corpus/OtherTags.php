@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Parity\Corpus;
 
+use function implode;
+
 /**
  * Builds tags other than `@param` and `@var`, whose values decide where the next tag starts.
  *
@@ -120,7 +122,7 @@ final readonly class OtherTags
                 ])
                 . $this->dice->pick(['', ' desc', '|x']),
             '@phpstan-type', '@psalm-type' => ' '
-                . $this->dice->pick(['Foo', 'Foo =', ''])
+                . $this->dice->pick(['Foo', 'Foo =', '', $this->aliasTemplates()])
                 . ' '
                 . $this->types->type()
                 . $this->dice->pick(['', ' trailing', "\n * @param int \$value"]),
@@ -162,6 +164,27 @@ final readonly class OtherTags
                     $this->types->type() . '|x',
                 ]),
         };
+    }
+
+    /** Returns the name of a type alias with templates, such as `Foo<T of int, U> =`. */
+    private function aliasTemplates(): string
+    {
+        $templates = [];
+        for ($template = $this->dice->int(1, 2); $template > 0; $template--) {
+            $templates[] =
+                $this->dice->pick(['T', 'U', 'of'])
+                . $this->dice->pick(['', ' of ' . $this->types->type(), ' as int', ' super int', ' = string']);
+        }
+        return (
+            'Foo'
+            . $this->dice->either(10, ' ')
+            . '<'
+            . $this->types->space()
+            . implode($this->dice->pick([', ', ',', ",\n * "]), $templates)
+            . $this->dice->either(10, ',')
+            . $this->types->space()
+            . $this->dice->pick(['>', '>', '> =', ''])
+        );
     }
 
     private function method(): string

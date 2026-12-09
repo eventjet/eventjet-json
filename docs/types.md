@@ -72,10 +72,10 @@ PHPDoc literal types constrain values exactly: `'foo'|42` accepts the string
 `foo` and the integer `42`, and rejects other strings, integers, and `"42"`.
 Use constructor `@param` tags or public-property `@var` tags alongside compatible
 native scalar declarations. Supported literals are single- or double-quoted
-strings, plain decimal numbers, `true`, and `false`. Numbers may have a sign and
-digit separators, and floats may use exponent notation, such as `-1_000`, `3.0`,
-and `-1.5e2`. Hexadecimal, binary, and octal numbers are rejected; see
-[Number literals](#number-literals).
+strings, numbers, `true`, and `false`. Numbers may have a sign and digit
+separators, integers may be hexadecimal, binary, or octal, and floats may use
+exponent notation, such as `-1_000`, `0x2a`, `3.0`, and `-1.5e2`. Some numbers
+are rejected; see [Number literals](#number-literals).
 Unions may also contain scalar types and `null`.
 
 ```php
@@ -790,7 +790,7 @@ type.
 
 Integer-range items and values, such as `list<int<5, max>>`,
 `non-empty-array<string, int<min, -1>>`, and `ArrayObject<string, int<-5, 5>>`,
-are also recognized. Bounds may be plain decimal integers without a plus sign,
+are also recognized. Bounds may be integers, such as `-5`, `+5`, or `0x10`,
 `min` for the lower bound, or `max` for the upper bound. These declarations validate values as integers
 without coercion and preserve collection shape rules. Range bounds are not
 enforced at runtime. Errors report the underlying `int` type.
@@ -837,8 +837,8 @@ The decoder reads doc comments with PHPStan's PHPDoc syntax: the grammar of
 phpstan/phpdoc-parser 2.x as PHPStan 2.x configures it, without runtime
 dependencies. It deliberately differs in two ways:
 
-- Number literals that PHP and PHPStan read differently are rejected. See
-  [Number literals](#number-literals).
+- Number literals that PHP cannot read as written, and integer range bounds
+  that are not integers, are rejected. See [Number literals](#number-literals).
 - `non-empty-map<string, T>` is an alias for `non-empty-array<string, T>`.
 
 The `parity` test suite compares this with phpdoc-parser itself. See
@@ -872,19 +872,28 @@ classes or interfaces.
 
 ### Number literals
 
-PHPStan reads some number literals differently from PHP: it reads `0x10` as 0
-and `052` as 52, and it caps integers beyond PHP's range. So a declaration with
-any of these is unsupported, and the error asks for a plain decimal number:
+Integers may be decimal, hexadecimal, binary, or octal, as in PHP: `42`,
+`0x2a`, `0b101010`, `0o52`, and `052` all mean 42. Signs, digit separators,
+decimal points, and exponents work too: `-42`, `+7`, `1_000`, `.5`, and `1.5e3`.
 
-- hexadecimal, binary, and octal integers, such as `0x2a`, `0b101`, `0o52`, and
-  `052`
-- integers beyond PHP's integer range
-- floats that do not fit, such as `1e999`
-- integer range bounds that are not plain decimal integers or that have a plus
-  sign, such as `int<0x10, max>` and `int<+5, max>`
+PHPStan before 2.4.0 reads hexadecimal, binary, and octal integers differently:
+`0x2a` and `0b101010` as 0, and `052` as 52. If you use an older version, write
+these integers in decimal. Otherwise PHPStan checks your code against a
+different value than the one the decoder accepts.
+[ADR 0008](adr/0008-accept-integer-literals-of-any-base.md) explains why the
+decoder accepts them without requiring PHPStan 2.4.0.
 
-Signs, digit separators, decimal points, and exponents work: `-42`, `+7`,
-`1_000`, `.5`, and `1.5e3`.
+A number literal must mean exactly what PHP reads. A declaration with any of
+these is unsupported:
+
+- integers with a leading zero and the digit 8 or 9, such as `089`, which PHP
+  rejects
+- integers beyond PHP's integer range, such as `9223372036854775808`, which PHP
+  reads as a float and PHPStan caps
+- floats that do not fit, such as `1e999`, which PHP reads as infinity
+
+Write an integer within PHP's integer range or a finite float instead. Integer
+range bounds must be integers, so `int<1.5, max>` is unsupported too.
 
 ### Keywords
 
