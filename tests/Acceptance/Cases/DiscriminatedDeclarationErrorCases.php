@@ -117,7 +117,7 @@ final class DiscriminatedDeclarationErrorCases
         );
         yield 'unsupported number in a member of a class names that class' => [
             $outOfRange,
-            'Could not create DiscriminatedOutOfRangeTag from the JSON object: Field code uses unsupported number literal 0x8000000000000000. Use an integer that PHP reads as written and that fits its integer range, or a finite float. Use an integer as a range bound.',
+            'Could not create DiscriminatedOutOfRangeTag from the JSON object: Field code uses unsupported number literal 0x8000000000000000. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
         ];
         yield 'class union and map cannot share a union' => self::error(
             'DiscriminatedWithMap',

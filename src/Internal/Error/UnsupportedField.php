@@ -61,7 +61,7 @@ final class UnsupportedField
     public static function number(string $field, string $literal): DecodeError
     {
         return self::error(sprintf(
-            'Field %s uses unsupported number literal %s. Use an integer that PHP reads as written and that fits its integer range, or a finite float. Use an integer as a range bound.',
+            'Field %s uses unsupported number literal %s. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
             $field,
             $literal,
         ));

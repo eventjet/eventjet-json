@@ -54,7 +54,7 @@ final class NumberLiteralErrorCases
                 . $class
                 . ' from the JSON object: Field value uses unsupported number literal '
                 . str_replace('_', replace: '', subject: $literal)
-                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float. Use an integer as a range bound.',
+                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
     }
