@@ -22,7 +22,7 @@ use function array_slice;
 use function in_array;
 
 /**
- * Reads doc comments with phpstan/phpdoc-parser, set up the way PHPStan 2.3.1 sets it up. This is the reference that
+ * Reads doc comments with phpstan/phpdoc-parser, set up the way PHPStan 2.4.0 sets it up. This is the reference that
  * the decoder's PHPDoc reader must match.
  *
  * @internal
@@ -48,13 +48,15 @@ final class PhpStanReader
      */
     public static function tags(string $doc): array
     {
-        $node = self::instance()->docComment($doc);
+        $reader = self::instance();
+        $tokens = $reader->lexer->tokenize($doc);
+        $node = $reader->docComment($tokens);
         if ($node === null) {
             return [];
         }
         $tags = [];
         foreach ($node->children as $child) {
-            $tag = $child instanceof PhpDocTagNode ? self::tag($child) : null;
+            $tag = $child instanceof PhpDocTagNode ? self::tag($child, $tokens) : null;
             if ($tag !== null) {
                 $tags[] = $tag;
             }
@@ -66,21 +68,23 @@ final class PhpStanReader
     public static function type(string $source): PhpStanType
     {
         $reader = self::instance();
-        $tokens = new TokenIterator($reader->lexer->tokenize($source));
+        $lexed = $reader->lexer->tokenize($source);
+        $tokens = new TokenIterator($lexed);
         try {
             $type = $reader->types->parse($tokens);
         } catch (ParserException) {
             return PhpStanType::none();
         }
         $complete = $tokens->isCurrentTokenType(Lexer::TOKEN_END);
-        return $complete ? PhpStanTypeTranslator::translate($type) : PhpStanType::none();
+        return $complete ? PhpStanTypeTranslator::translate($type, $lexed) : PhpStanType::none();
     }
 
     private static function instance(): self
     {
         if (self::$instance === null) {
-            // PHPStan's conf/services.neon passes these attributes. They do not change what is parsed.
-            $config = new ParserConfig(usedAttributes: ['lines' => true]);
+            // PHPStan's conf/services.neon passes `lines`. The indexes find the source spelling of the integers, which
+            // phpdoc-parser writes in decimal. Neither attribute changes what is parsed.
+            $config = new ParserConfig(usedAttributes: ['lines' => true, 'indexes' => true]);
             $constants = new ConstExprParser($config);
             $types = new TypeParser($config, $constants);
             self::$instance = new self(new Lexer($config), $types, new PhpDocParser($config, $types, $constants));
@@ -88,8 +92,12 @@ final class PhpStanReader
         return self::$instance;
     }
 
-    /** Returns the tag if it is one of the `@param` or `@var` tags with a valid value, like PhpDocNode's getters. */
-    private static function tag(PhpDocTagNode $tag): PhpStanTag|null
+    /**
+     * Returns the tag if it is one of the `@param` or `@var` tags with a valid value, like PhpDocNode's getters.
+     *
+     * @param list<array{string, int, int}> $tokens
+     */
+    private static function tag(PhpDocTagNode $tag, array $tokens): PhpStanTag|null
     {
         $value = $tag->value;
         return match (true) {
@@ -98,28 +106,41 @@ final class PhpStanReader
                 self::PARAM_TAGS,
                 $value->parameterName,
                 $value->type,
+                $tokens,
             ),
             $value instanceof VarTagValueNode => self::named(
                 $tag->name,
                 self::VAR_TAGS,
                 $value->variableName,
                 $value->type,
+                $tokens,
             ),
             default => null,
         };
     }
 
-    /** @param list<string> $names */
-    private static function named(string $name, array $names, string $variable, TypeNode $type): PhpStanTag|null
-    {
+    /**
+     * @param list<string> $names
+     * @param list<array{string, int, int}> $tokens
+     */
+    private static function named(
+        string $name,
+        array $names,
+        string $variable,
+        TypeNode $type,
+        array $tokens,
+    ): PhpStanTag|null {
         $read = in_array($name, $names, strict: true);
-        return $read ? new PhpStanTag($name, $variable, PhpStanTypeTranslator::translate($type)) : null;
+        return $read ? new PhpStanTag($name, $variable, PhpStanTypeTranslator::translate($type, $tokens)) : null;
     }
 
-    /** Parses a doc comment like PHPStan's PhpDocStringResolver, or returns null where that throws. */
-    private function docComment(string $doc): PhpDocNode|null
+    /**
+     * Parses a doc comment like PHPStan's PhpDocStringResolver, or returns null where that throws.
+     *
+     * @param list<array{string, int, int}> $tokens
+     */
+    private function docComment(array $tokens): PhpDocNode|null
     {
-        $tokens = $this->lexer->tokenize($doc);
         // The lexer stops at a lone carriage return. Without the closing token, phpdoc-parser reads no tags, but it can
         // read past the last token first.
         $closing = array_slice($tokens, offset: -2, length: 1)[0] ?? null;

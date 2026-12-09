@@ -159,6 +159,15 @@ final class PhpDocTagCases
         yield 'a type alias with text' => [['@phan-type Foo = int text', '@param list<int> $value'], 'int'];
         yield 'a type alias without a type' => [['@phpstan-type Foo', '@param list<int> $value'], 'int'];
         yield 'a type alias without a name' => [['@phpstan-type = int', '@param list<int> $value'], 'int'];
+        yield 'a generic type alias' => [['@phpstan-type Foo<T> list<T>', '@param list<int> $value'], 'int'];
+        yield 'a type alias with template bounds' => [
+            ['@psalm-type Foo<T of int, U,> = list<T>', '@param list<int> $value'],
+            'int',
+        ];
+        yield 'a type alias with a comment after a template' => [
+            ['@phpstan-type Foo<T // c', '    >', '@param list<int>'],
+            null,
+        ];
         yield 'a type alias over lines' => [
             ['@phpstan-type Foo array{', '    int,', '}', '@param list<int> $value'],
             'int',
@@ -436,8 +445,13 @@ final class PhpDocTagCases
         yield 'array{int, ...<int, string>}' => true;
         yield 'list{int, ...<string>}' => true;
         yield 'list{int, ...<int, string>}' => false;
+        yield 'array{int, ...<K of int, string>}' => true;
+        yield "array{int, ...<K of int\n *     , string>}" => true;
+        yield 'array{int, ...<K of int>}' => false;
+        yield 'list{int, ...<K of int, string>}' => false;
         yield 'array{int, ...,}' => true;
         yield "array{int, ...<\n *     int,\n *     string\n * >}" => true;
+        yield "list{int, ...<\n *     string\n * >}" => true;
         yield 'array{int, ... }' => true;
         yield 'array{int, ...<string>, int}' => false;
         yield 'array{int}[]' => true;
@@ -446,6 +460,12 @@ final class PhpDocTagCases
         yield 'list<contravariant int>' => true;
         yield 'list<int, *>' => true;
         yield 'Foo<covariant>' => false;
+        yield 'list<T of int>' => true;
+        yield 'list<T as int>' => true;
+        yield "list<// c\n *     T of int>" => true;
+        yield 'list<T of>' => false;
+        yield 'list<1 of int>' => false;
+        yield 'list<covariant T of int>' => false;
         yield 'int<0, max>[]' => true;
         yield 'Foo::BAR' => true;
         yield 'Foo::' => false;

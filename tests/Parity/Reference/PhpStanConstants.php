@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Parity\Reference;
 
+use PHPStan\PhpDocParser\Ast\Attribute;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprFloatNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprIntegerNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Lexer\Lexer;
 
+use function assert;
 use function floatval;
+use function is_int;
+use function str_replace;
 use function strtr;
 
 /**
  * Names the constant expressions of a type like the decoder does, and collects its number literals with the values
- * that PHPStan's ConstExprNodeResolver and TypeNodeResolver give them: `(int)` or `(float)` of the literal.
+ * that PHPStan's ConstExprNodeResolver and TypeNodeResolver give them: `(int)` or `(float)` of the literal as
+ * phpdoc-parser writes it.
  *
  * @internal
  */
@@ -23,6 +29,11 @@ final class PhpStanConstants
 {
     /** @var list<PhpStanNumber> */
     private array $numbers = [];
+
+    /** @param list<array{string, int, int}> $tokens The tokens that the constant expressions were parsed from. */
+    public function __construct(
+        private readonly array $tokens,
+    ) {}
 
     /**
      * Returns the name of a constant expression. Numbers and constants keep their source spelling without digit
@@ -62,11 +73,23 @@ final class PhpStanConstants
             return $quote . strtr($node->value, ['\\' => '\\\\', $quote => '\\' . $quote]) . $quote;
         }
         if ($node instanceof ConstExprIntegerNode) {
-            $this->numbers[] = new PhpStanNumber($node->value, (int) $node->value, $bound);
+            $source = $this->source($node);
+            $this->numbers[] = new PhpStanNumber($source, (int) $node->value, $bound);
+            return $source;
         }
         if ($node instanceof ConstExprFloatNode) {
             $this->numbers[] = new PhpStanNumber($node->value, floatval($node->value), $bound);
         }
         return (string) $node;
+    }
+
+    /** Returns the source spelling of an integer without digit separators, which phpdoc-parser writes in decimal. */
+    private function source(ConstExprIntegerNode $node): string
+    {
+        /** @var mixed $start */
+        $start = $node->getAttribute(Attribute::START_INDEX);
+        $token = is_int($start) ? $this->tokens[$start] ?? null : null;
+        assert($token !== null, description: 'phpdoc-parser records token indexes because the reader asks for them.');
+        return str_replace('_', replace: '', subject: $token[Lexer::VALUE_OFFSET]);
     }
 }
