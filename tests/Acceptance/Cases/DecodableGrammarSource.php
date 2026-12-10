@@ -51,14 +51,16 @@ final class DecodableGrammarSource
     private static function item(int $depth): array
     {
         $roll = $depth >= 3 ? 1 : ParserGrammarSource::count(1, 10);
+        $parenthesized = ParserGrammarSource::chance(15);
         [$source, $printed, $value] = match (true) {
             $roll <= 3 => DecodableScalarSource::scalar(),
-            $roll <= 5 => DecodableScalarSource::union(),
+            $roll <= 5 => DecodableScalarSource::union(
+                $parenthesized ? ParserGrammarSource::breakOrSpace(...) : ParserGrammarSource::space(...),
+            ),
             $roll <= 6 => self::enum(),
             $roll <= 8 => self::collection($depth + 1),
             default => self::map($depth + 1),
         };
-        $parenthesized = ParserGrammarSource::chance(15);
         return [$parenthesized ? self::parenthesized($source) : $source, $printed, $value];
     }
 

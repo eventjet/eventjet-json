@@ -53,6 +53,7 @@ final class LiteralSyntaxRoundTripCases
             ['43|\\' . ExtendedLiteralFields::class . '::NUMBER', 'int', 43],
             ['\\' . StringBackedStatus::class . "|'other'", '\\' . StringBackedStatus::class . '|string', 'other'],
             ['\\' . ExtendedLiteralFields::class . '::CLASS', 'string', ExtendedLiteralFields::class],
+            ['namespace\\ArrayObject::class', 'string', 'ArrayObject'],
             [
                 '\\' . StringBackedStatus::class . '|\\' . StringBackedStatus::class . '::Ready',
                 '\\' . StringBackedStatus::class,

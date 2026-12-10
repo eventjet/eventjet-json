@@ -36,7 +36,7 @@ final class DecodeFailure
         public readonly Closure $type,
         public readonly Closure $verify,
         public readonly string $message,
-        public readonly DecodeErrorKind $kind,
+        DecodeErrorKind $kind,
     ) {
         $this->validation = $kind === DecodeErrorKind::UnsupportedDeclaration ? $message : null;
     }

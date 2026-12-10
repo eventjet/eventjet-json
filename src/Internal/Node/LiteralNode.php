@@ -84,10 +84,13 @@ final readonly class LiteralNode implements Node
     #[Override]
     public function claims(): array
     {
-        $claims = [];
+        $values = [];
         foreach ($this->values as [$type, $json, $value]) {
-            $claims[$type] ??= ['others' => null, 'enums' => [], 'values' => []];
-            $claims[$type]['values'][var_export($json, return: true)] = [$json, $value];
+            $values[$type][var_export($json, return: true)] = [$json, $value];
+        }
+        $claims = [];
+        foreach ($values as $type => $listed) {
+            $claims[$type] = ['others' => null, 'enums' => [], 'values' => $listed];
         }
         return $claims;
     }

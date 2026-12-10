@@ -12,8 +12,8 @@ final readonly class PhpDocTupleEntry
 
     public function __construct(
         public PhpDocType $type,
-        public PhpDocType|null $key = null,
-        public bool $optional = false,
+        public PhpDocType|null $key,
+        public bool $optional,
     ) {
         $this->unsupportedNumber = $key->unsupportedNumber ?? $type->unsupportedNumber;
     }
