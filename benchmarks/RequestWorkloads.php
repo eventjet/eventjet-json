@@ -25,9 +25,10 @@ final class RequestWorkloads
      */
     public static function names(): array
     {
+        $validates = class_exists(Validator::class);
         return [
             ...DocumentWorkloads::names(),
-            ...(class_exists(Validator::class) ? SchemaWorkloads::names() : []),
+            ...($validates ? SchemaWorkloads::names() : []),
         ];
     }
 

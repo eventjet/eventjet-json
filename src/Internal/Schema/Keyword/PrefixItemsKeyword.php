@@ -10,7 +10,8 @@ use Eventjet\Json\Internal\Schema\Node;
 use Eventjet\Json\Internal\Schema\Run;
 use Override;
 
-use function array_key_exists;
+use function array_slice;
+use function count;
 use function is_array;
 use function max;
 
@@ -35,19 +36,19 @@ final readonly class PrefixItemsKeyword implements Keyword
             return true;
         }
         $valid = true;
-        $index = 0;
-        while (array_key_exists($index, $this->schemas) && array_key_exists($index, $value)) {
+        $schemas = array_slice($this->schemas, offset: 0, length: count($value));
+        foreach ($schemas as $index => $schema) {
             $ip = $run->path($instanceLocation, $index);
             $kp = $run->path($keywordLocation, $this->name, $index);
-            $matches = $this->schemas[$index]->evaluate($value[$index], $run, $ip, $kp, null);
-            $index++;
+            // Arrays arrive as lists, so the item exists. The fallback only tells Mago so.
+            $matches = $schema->evaluate($value[$index] ?? null, $run, $ip, $kp, null);
             if ($matches) {
                 continue;
             }
             $valid = false;
         }
         if ($annotations !== null) {
-            $annotations->items = max($annotations->items, $index);
+            $annotations->items = max($annotations->items, count($schemas));
         }
         return $valid;
     }
