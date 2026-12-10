@@ -7,22 +7,18 @@ namespace Eventjet\Json\Test\Parity;
 use Eventjet\Json\Test\Parity\Reference\PhpStanNumber;
 
 use function count;
-use function filter_var;
 use function in_array;
 use function is_finite;
 use function is_float;
 use function is_int;
-use function ltrim;
 use function preg_match;
 use function sprintf;
-use function str_starts_with;
 use function var_export;
 
-use const FILTER_VALIDATE_INT;
-
 /**
- * Checks the number literals of a type. The decoder deliberately rejects the literals that PHP and PHPStan read
- * differently, as documented in docs/types.md. Every other literal must have the value that PHPStan gives it.
+ * Checks the number literals of a type. The decoder deliberately rejects the literals that PHP cannot read as written,
+ * and range bounds that are not integers, as documented in docs/types.md. Every other literal must have the value that
+ * PHPStan gives it.
  *
  * @internal
  */
@@ -31,17 +27,13 @@ final class NumberLiterals
     /** Returns why the decoder deliberately rejects a literal, or null if it must read it like PHPStan. */
     public static function rejection(PhpStanNumber $number): string|null
     {
-        $unsigned = ltrim($number->literal, characters: '+-');
-        $prefixed = preg_match('/\A0[box]/i', $unsigned) === 1;
-        $leadingZero = preg_match('/\A0[0-9]/', $unsigned) === 1;
-        $inRange = filter_var($number->literal, FILTER_VALIDATE_INT) !== false;
+        $notOctal = preg_match('/\A[+-]?0[0-9]*[89]/', $number->literal) === 1;
         return match (true) {
-            $prefixed => 'a binary, octal, or hexadecimal integer',
-            is_int($number->value) && $leadingZero => 'an integer with a leading zero',
-            is_int($number->value) && !$inRange => 'an integer beyond PHP\'s range',
+            is_int($number->value) && $notOctal => 'an integer with a leading zero and the digit 8 or 9',
+            is_int($number->value) && (string) $number->value !== $number->parserSpelling
+                => 'an integer beyond PHP\'s range',
             is_float($number->value) && !is_finite($number->value) => 'a float that does not fit',
             $number->bound && is_float($number->value) => 'a range bound that is not an integer',
-            $number->bound && str_starts_with($number->literal, '+') => 'a range bound with a plus sign',
             default => null,
         };
     }

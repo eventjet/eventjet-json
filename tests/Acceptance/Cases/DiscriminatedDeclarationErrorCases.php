@@ -107,17 +107,17 @@ final class DiscriminatedDeclarationErrorCases
             . '. JSON does not identify which class to instantiate.',
         );
         CollectionNameSource::load(
-            'DiscriminatedHexTag',
-            'final class DiscriminatedHexTag { /** @var 0x1 */ public int $code = 1; }'
-            . ' final class DiscriminatedHexTagOther { /** @var 2 */ public int $code = 2; }',
+            'DiscriminatedOutOfRangeTag',
+            'final class DiscriminatedOutOfRangeTag { /** @var 0x8000000000000000 */ public int $code = 1; }'
+            . ' final class DiscriminatedOutOfRangeTagOther { /** @var 2 */ public int $code = 2; }',
         );
-        $hex = CollectionNameSource::load(
-            'DiscriminatedHexTagHolder',
-            'final class DiscriminatedHexTagHolder { public DiscriminatedHexTag|DiscriminatedHexTagOther $value; }',
+        $outOfRange = CollectionNameSource::load(
+            'DiscriminatedOutOfRangeTagHolder',
+            'final class DiscriminatedOutOfRangeTagHolder { public DiscriminatedOutOfRangeTag|DiscriminatedOutOfRangeTagOther $value; }',
         );
         yield 'unsupported number in a member of a class names that class' => [
-            $hex,
-            'Could not create DiscriminatedHexTag from the JSON object: Field code uses unsupported number literal 0x1, which PHP and PHPStan can read differently. Use a plain decimal number, such as 42, -7, or 1.5.',
+            $outOfRange,
+            'Could not create DiscriminatedOutOfRangeTag from the JSON object: Field code uses unsupported number literal 0x8000000000000000. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
         ];
         yield 'class union and map cannot share a union' => self::error(
             'DiscriminatedWithMap',

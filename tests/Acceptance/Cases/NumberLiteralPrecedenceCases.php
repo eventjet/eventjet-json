@@ -34,17 +34,17 @@ final class NumberLiteralPrecedenceCases
         foreach (['mixed', '\\Countable&\\Stringable'] as $native) {
             yield 'unsupported number before the native type ' . $native => NumberLiteralErrorCases::error(
                 $native,
-                '0x10',
+                '089',
                 'param',
-                '0x10',
+                '089',
             );
         }
-        $repeated = "/**\n * @param 0x10 \$value\n * @param 0x20 \$value\n */";
+        $repeated = "/**\n * @param 089 \$value\n * @param 099 \$value\n */";
         yield 'the last repeated parameter tag counts for unsupported numbers' => NumberLiteralErrorCases::error(
             'int',
             $repeated,
             'param',
-            '0x20',
+            '099',
         );
     }
 
@@ -65,13 +65,13 @@ final class NumberLiteralPrecedenceCases
                 ];
             }
         }
-        $nested = str_repeat('list<', times: 64) . '0x10' . str_repeat('>', times: 64);
+        $nested = str_repeat('list<', times: 64) . '089' . str_repeat('>', times: 64);
         foreach (['param', 'var'] as $tag) {
             yield 'unsupported number beyond the depth limit in ' . $tag => [
                 CollectionDeclarationFixture::object('int', $nested, $tag, 1),
             ];
         }
-        $unnamed = "/**\n * @var 0x10\n * @var int\n */";
+        $unnamed = "/**\n * @var 089\n * @var int\n */";
         yield 'unsupported number in one of several unnamed var tags' => [
             CollectionDeclarationFixture::object('int', $unnamed, 'var', 1),
         ];
@@ -82,28 +82,28 @@ final class NumberLiteralPrecedenceCases
      * bound or the number in it, where `{T}` is the tag and `{N}` the parameter name.
      */
     private const array PRECEDENCE = [
-        ['int',          'int<list<0x10>, +5>',                               '0x10'],
-        ['int',          'int<+5, 0x10>',                                     '+5'],
-        ['int',          '0x20|int<+5, max>',                                 '0x20'],
-        ['int',          'int<1, 2, 0x10>',                                   '0x10'],
-        ['array',        'array{0x10: 0x20}',                                 '0x10'],
-        ['array',        'array{a: 0x20, 0x10: int}',                         '0x20'],
-        ['?array',       'list<0x10>|null',                                   '0x10'],
-        ['ArrayObject',  'ArrayObject<string, 0x10>',                         '0x10'],
-        ['?ArrayObject', 'ArrayObject<string, 0x10>|null',                    '0x10'],
-        ['int',          "/**\n * @{T} int{N}\n * @phpstan-{T} 0x10{N}\n */", '0x10'],
+        ['int',          'int<list<089>, 1.5>',                              '089'],
+        ['int',          'int<1.5, 089>',                                    '1.5'],
+        ['int',          '099|int<1.5, max>',                                '099'],
+        ['int',          'int<1, 2, 089>',                                   '089'],
+        ['array',        'array{089: 099}',                                  '089'],
+        ['array',        'array{a: 099, 089: int}',                          '099'],
+        ['?array',       'list<089>|null',                                   '089'],
+        ['ArrayObject',  'ArrayObject<string, 089>',                         '089'],
+        ['?ArrayObject', 'ArrayObject<string, 089>|null',                    '089'],
+        ['int',          "/**\n * @{T} int{N}\n * @phpstan-{T} 089{N}\n */", '089'],
     ];
 
     /** Declarations with unsupported numbers outside the type that counts, where `{T}` is the tag. */
     private const array IGNORED = [
-        '0x10|int[]',
-        '?0x10',
-        '0x10|callable(): void',
-        "/**\n * @{T} 0x10{N}\n * @phpstan-{T} int{N}\n */",
-        "/**\n * @{T} 0x10 \$other\n * @{T} int{N}\n */",
-        "/**\n * @return 0x10\n * @{T} int{N}\n */",
-        "/**\n * @{T} int{N} @foo 0x10\n */",
-        "/**\n * @{T} int{N}\n * @method 0x10 foo(int \$a = 0x10)\n */",
+        '089|int[]',
+        '?089',
+        '089|callable(): void',
+        "/**\n * @{T} 089{N}\n * @phpstan-{T} int{N}\n */",
+        "/**\n * @{T} 089 \$other\n * @{T} int{N}\n */",
+        "/**\n * @return 089\n * @{T} int{N}\n */",
+        "/**\n * @{T} int{N} @foo 089\n */",
+        "/**\n * @{T} int{N}\n * @method 089 foo(int \$a = 089)\n */",
     ];
 
     private static function declaration(string $template, string $tag): string

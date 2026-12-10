@@ -96,7 +96,8 @@ final class ClassDecoders
         // a request that decodes no enum root does not load it.
         $enum = $class;
         try {
-            if ($decoder === null && enum_exists($enum)) {
+            $isEnum = $decoder === null && enum_exists($enum);
+            if ($isEnum) {
                 return EnumRoots::decode($class, $value);
             }
         } catch (Throwable $error) {

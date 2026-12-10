@@ -34,7 +34,8 @@ final class PropertyAttributes
         $named = [];
         $collecting = [];
         foreach ([...$properties, ...self::privateAncestorProperties($class)] as $property) {
-            if ($property->getAttributes() === []) {
+            $attributes = $property->getAttributes();
+            if ($attributes === []) {
                 continue;
             }
             $attributed[$property->getName()] = true;

@@ -147,7 +147,7 @@ final readonly class GrammarTypes
         for ($argument = $this->dice->int(0, 3); $argument > 0; $argument--) {
             $variance = $this->dice->either(5, $this->dice->pick(['covariant ', 'contravariant ', '']));
             $wildcard = $this->dice->chance(4);
-            $arguments[] = $wildcard ? '*' : $variance . $this->type($depth + 1);
+            $arguments[] = $wildcard ? '*' : $variance . $this->templateDeclaration(8) . $this->type($depth + 1);
         }
         $separator = $this->dice->pick([', ', ',', ' , ', ",\n * "]);
         $trailing = $this->dice->either(8, ',');
@@ -161,6 +161,14 @@ final readonly class GrammarTypes
             . $this->space()
             . '>'
         );
+    }
+
+    /** Returns the start of a template declared in a generic argument, such as `T of `, with the given chance. */
+    public function templateDeclaration(int $percent): string
+    {
+        $name = $this->dice->pick(['T', 'K', 'of', 'Foo\Bar', 'covariant']);
+        $keyword = $this->dice->pick([' of ', ' as ', ' of' . $this->space(), ' super ', ' is ']);
+        return $this->dice->either($percent, $name . $keyword);
     }
 
     private function compound(string $operator, int $depth): string

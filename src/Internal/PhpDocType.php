@@ -29,8 +29,8 @@ final readonly class PhpDocType
     public const array CONTAINERS = ['array' => true, ArrayObject::class => true];
 
     /**
-     * The first number, shape key, or integer range bound in this type that PHP and PHPStan can read differently, which
-     * makes the declaration unsupported. See {@see PhpDocLiteral}.
+     * The first number, shape key, or integer range bound in this type that PHP cannot read as written, or the first
+     * range bound that is no integer, which makes the declaration unsupported. See {@see PhpDocLiteral}.
      */
     public string|null $unsupportedNumber;
 

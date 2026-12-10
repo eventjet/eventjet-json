@@ -10,9 +10,6 @@ use ReflectionNamedType;
 use ReflectionParameter;
 use ReflectionProperty;
 
-use function class_exists;
-use function enum_exists;
-use function interface_exists;
 use function strcasecmp;
 
 /** @internal */
@@ -76,8 +73,6 @@ final class FieldTypeNameResolver
 
         $resolvedType = PhpDocClassNameResolver::resolve($declaringClass, $type);
 
-        return enum_exists($resolvedType) || class_exists($resolvedType) || interface_exists($resolvedType)
-            ? $resolvedType
-            : null;
+        return ClassStrings::ofClassOrInterface($resolvedType);
     }
 }

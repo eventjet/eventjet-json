@@ -9,7 +9,6 @@ use Eventjet\Json\Test\Parity\Reference\PhpStanNumber;
 
 use function is_float;
 use function is_int;
-use function str_starts_with;
 
 /**
  * Reads a number literal that PHPStan found the way the decoder reads it.
@@ -28,7 +27,6 @@ final class DecoderNumber
         if (!is_int($value) && !is_float($value)) {
             return null;
         }
-        $bound = is_int($value) && !str_starts_with($number->literal, '+');
-        return !$number->bound || $bound ? $value : null;
+        return !$number->bound || is_int($value) ? $value : null;
     }
 }

@@ -8,6 +8,7 @@ use BackedEnum;
 use DateTimeImmutable;
 use Eventjet\Json\DecodeError;
 use Eventjet\Json\DecodeErrorKind;
+use Eventjet\Json\Internal\ClassStrings;
 use Eventjet\Json\Internal\CollectionDeclarationError;
 use Eventjet\Json\Internal\Error\DecodeErrors;
 use Eventjet\Json\Internal\Error\InvalidValue;
@@ -50,6 +51,7 @@ use Eventjet\Json\Internal\TypeCompiler;
 use Eventjet\Json\Internal\UnionBuilder;
 use Eventjet\Json\Internal\UnionConflicts;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
+use Eventjet\Json\Test\Unit\Fixtures\IntegerSpellings;
 use Eventjet\Json\Test\Unit\Fixtures\ThrownDecodeError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -63,8 +65,6 @@ use function array_keys;
 
 use const INF;
 use const NAN;
-use const PHP_INT_MAX;
-use const PHP_INT_MIN;
 
 #[CoversClass(PhpDocLiteral::class)]
 #[CoversClass(\Eventjet\Json\Internal\PhpDocIntegerRange::class)]
@@ -92,6 +92,7 @@ use const PHP_INT_MIN;
 #[UsesClass(ObjectNode::class)]
 #[UsesClass(PhpDocClassNameResolver::class)]
 #[UsesClass(PhpDocConstantResolver::class)]
+#[UsesClass(ClassStrings::class)]
 #[UsesClass(PhpDocImports::class)]
 #[UsesClass(PhpDocImportScanner::class)]
 #[UsesClass(PhpDocLiteralNativeType::class)]
@@ -424,22 +425,12 @@ final class LiteralTypeTest extends TestCase
     public function testIntegerBoundariesAndNotation(): void
     {
         foreach ([
-            ['0', 0],
-            ['-0', 0],
-            ['+42', 42],
-            ['-42', -42],
-            ['42', 42],
-            [(string) PHP_INT_MIN, PHP_INT_MIN],
-            [(string) PHP_INT_MAX, PHP_INT_MAX],
-            ['9223372036854775808', null],
-            ['-9223372036854775809', null],
-            ['92233720368547758070', null],
-            ['-92233720368547758080', null],
-            ['0X2A', null],
-            ['0B101010', null],
-            ['0O52', null],
-            ['052', null],
-            ['00', null],
+            ...new IntegerSpellings()->generate(perBase: 500),
+            ['089', null],
+            ['-09', null],
+            ['0b2', null],
+            ['0xg', null],
+            ['0o8', null],
             ['4_2', null],
         ] as [$source, $expected]) {
             static::assertSame($expected, PhpDocLiteral::integer($source)?->value, $source);

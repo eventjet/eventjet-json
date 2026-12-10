@@ -8,8 +8,6 @@ use BackedEnum;
 use ReflectionClass;
 use ReflectionException;
 
-use function class_exists;
-use function interface_exists;
 use function is_bool;
 use function is_finite;
 use function is_float;
@@ -45,8 +43,9 @@ final class PhpDocConstantValues
 
     private static function boolOrFloat(mixed $value): PhpDocLiteral|null
     {
-        $valid = is_bool($value) || is_float($value) && is_finite($value);
-        return $valid ? new PhpDocLiteral($value, var_export($value, return: true)) : null;
+        return is_bool($value) || is_float($value) && is_finite($value)
+            ? new PhpDocLiteral($value, var_export($value, return: true))
+            : null;
     }
 
     /**
@@ -55,12 +54,13 @@ final class PhpDocConstantValues
      */
     public static function resolve(string $class, string $member): array|null
     {
-        if (!class_exists($class) && !interface_exists($class)) {
+        $declared = ClassStrings::ofClassOrInterface($class);
+        if ($declared === null) {
             return null;
         }
         $pattern = '/\A' . str_replace('\\*', replace: '.*', subject: preg_quote($member, delimiter: '/')) . '\z/';
         $names = [];
-        foreach (new ReflectionClass($class)->getReflectionConstants() as $candidate) {
+        foreach (new ReflectionClass($declared)->getReflectionConstants() as $candidate) {
             $matches = preg_match($pattern, $candidate->getName());
             if ($matches !== 1) {
                 continue;
