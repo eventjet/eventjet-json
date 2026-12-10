@@ -10,7 +10,6 @@ use Eventjet\Json\JsonType;
 use Eventjet\Json\Test\Acceptance\Fixtures\AmbiguousMapField;
 use Eventjet\Json\Test\Acceptance\Fixtures\BoolCollectionValidationFields;
 use Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject;
-use Eventjet\Json\Test\Acceptance\Fixtures\ScalarMapFields;
 use Eventjet\Json\Test\Acceptance\Fixtures\UnsupportedArrayObjectMapField;
 use Eventjet\Json\Test\Acceptance\Fixtures\UnsupportedNonEmptyMapKeyField;
 use JsonException;
@@ -23,7 +22,7 @@ use const JSON_THROW_ON_ERROR;
 final class MapsErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      * @throws JsonException
@@ -37,7 +36,7 @@ final class MapsErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -88,7 +87,7 @@ final class MapsErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -115,20 +114,24 @@ final class MapsErrorCases
         ];
         yield 'map inside a list rejects an array' => [
             '[[]]',
-            JsonType::array(JsonType::map(EmptyObject::class)),
+            static fn(): JsonType => JsonType::array(JsonType::map(EmptyObject::class)),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject from the JSON object: Field [0] must be of type JSON object, array given.',
             DecodeErrorKind::InvalidValue,
         ];
-        yield 'map property rejects a numeric member name' => [
-            '{"strings":{"valid":"value"},"integers":{"valid":42},"floats":{"valid":3.25},"booleans":{"valid":true},"publicStrings":{"0":"ready"}}',
-            new ScalarMapFields(['valid' => 'value'], ['valid' => 42], ['valid' => 3.25], ['valid' => true])::class,
-            'Could not create Eventjet\Json\Test\Acceptance\Fixtures\ScalarMapFields from the JSON object: Field publicStrings has numeric-looking member name 0, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
+        $name = 'map property rejects a numeric member name';
+        $class = CollectionDeclarationFixture::create('array', 'non-empty-array<string, string>', 'var', $name);
+        yield $name => [
+            '{"value":{"0":"ready"}}',
+            $class,
+            'Could not create '
+                . $class
+                . ' from the JSON object: Field value has numeric-looking member name 0, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
             DecodeErrorKind::InvalidValue,
         ];
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -136,7 +139,7 @@ final class MapsErrorCases
     {
         yield 'cached list validation reports its enclosing map and item index' => [
             '{"entry":[{},{},{},{"list":[1]}]}',
-            JsonType::map(JsonType::array(BoolCollectionValidationFields::class)),
+            static fn(): JsonType => JsonType::map(JsonType::array(BoolCollectionValidationFields::class)),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\BoolCollectionValidationFields from the JSON object: Field [entry][3].list[0] must be of type bool, int given.',
             DecodeErrorKind::InvalidValue,
         ];

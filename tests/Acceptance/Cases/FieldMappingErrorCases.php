@@ -21,7 +21,7 @@ use function sprintf;
 final class FieldMappingErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -92,7 +92,7 @@ final class FieldMappingErrorCases
             yield $label => ['{}', $class, $message, DecodeErrorKind::UnsupportedDeclaration];
             yield $label . ' empty root collection' => [
                 '[]',
-                JsonType::array($class),
+                static fn(): JsonType => JsonType::array($class),
                 $message,
                 DecodeErrorKind::UnsupportedDeclaration,
             ];

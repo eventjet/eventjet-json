@@ -16,7 +16,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\StringCollectionValidationFields;
 final class CollectionsErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -57,7 +57,7 @@ final class CollectionsErrorCases
         }
     }
 
-    /** @return iterable<string, array{string, JsonType<list<Person>>, string, DecodeErrorKind}> */
+    /** @return iterable<string, array{string, \Closure(): JsonType<list<Person>>, string, DecodeErrorKind}> */
     private static function objectItems(): iterable
     {
         foreach ([['null', 'null'], ['[]', 'array'], ['false', 'bool'], ['1', 'int'], ['"wrong"', 'string']] as [
@@ -68,7 +68,7 @@ final class CollectionsErrorCases
                 $prefix = $index === 0 ? '' : '{"firstName":"Ada","lastName":"Lovelace"},';
                 yield 'object list rejects ' . $type . ' at index ' . $index => [
                     '[' . $prefix . $json . ']',
-                    JsonType::array(Person::class),
+                    static fn(): JsonType => JsonType::array(Person::class),
                     'Could not create '
                         . Person::class
                         . ' from the JSON object: Field ['
@@ -84,7 +84,7 @@ final class CollectionsErrorCases
         }
         yield 'object list validates fields after warming the item plan' => [
             '[{"firstName":"Ada","lastName":"Lovelace"},{"firstName":42,"lastName":"Hopper"}]',
-            JsonType::array(Person::class),
+            static fn(): JsonType => JsonType::array(Person::class),
             'Could not create '
                 . Person::class
                 . ' from the JSON object: Field [1].firstName must be of type string, int given.',
@@ -149,7 +149,7 @@ final class CollectionsErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -237,7 +237,7 @@ final class CollectionsErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -245,19 +245,19 @@ final class CollectionsErrorCases
     {
         yield 'cached object-map field rejects null after valid objects' => [
             '[{},{},{},{"publicObjectMap":null}]',
-            JsonType::array(new StringCollectionValidationFields()::class),
+            static fn(): JsonType => JsonType::array(new StringCollectionValidationFields()::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\StringCollectionValidationFields from the JSON object: Field [3].publicObjectMap must be of type JSON object, null given.',
             DecodeErrorKind::InvalidValue,
         ];
         yield 'cached list field rejects a boolean after valid objects' => [
             '[{},{},{},{"list":true}]',
-            JsonType::array(StringCollectionValidationFields::class),
+            static fn(): JsonType => JsonType::array(StringCollectionValidationFields::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\StringCollectionValidationFields from the JSON object: Field [3].list must be of type list<string>, bool given.',
             DecodeErrorKind::InvalidValue,
         ];
         yield 'cached non-empty-list field rejects null after valid objects' => [
             '[{},{},{},{"nonEmptyList":null}]',
-            JsonType::array(StringCollectionValidationFields::class),
+            static fn(): JsonType => JsonType::array(StringCollectionValidationFields::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\StringCollectionValidationFields from the JSON object: Field [3].nonEmptyList must be of type non-empty-list<string>, null given.',
             DecodeErrorKind::InvalidValue,
         ];

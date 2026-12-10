@@ -14,7 +14,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\ScalarFields;
 final class ScalarValidationErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -28,7 +28,7 @@ final class ScalarValidationErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -124,7 +124,7 @@ final class ScalarValidationErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -145,7 +145,7 @@ final class ScalarValidationErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -166,7 +166,7 @@ final class ScalarValidationErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -174,14 +174,14 @@ final class ScalarValidationErrorCases
     {
         yield 'cached public properties still reject invalid values' => [
             '[{}, {"integer":"wrong"}]',
-            JsonType::array(ConstructorlessPublicProperties::class),
+            static fn(): JsonType => JsonType::array(ConstructorlessPublicProperties::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\ConstructorlessPublicProperties from the JSON object: Field [1].integer must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
         ];
     }
 
     /**
-     * @return iterable<string, array{string, class-string|\Eventjet\Json\JsonType<list<mixed>|object>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, string, DecodeErrorKind}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -221,7 +221,7 @@ final class ScalarValidationErrorCases
             );
             yield 'cached constructor validates ' . $type . ' after a valid value' => [
                 '[{"value":' . $valid . '},{"value":' . $invalid . '}]',
-                JsonType::array($class),
+                static fn(): JsonType => JsonType::array($class),
                 'Could not create '
                     . $class
                     . ' from the JSON object: Field [1].value must be of type '
@@ -235,7 +235,7 @@ final class ScalarValidationErrorCases
         $class = CollectionDeclarationFixture::create('null', '', 'param');
         yield 'cached null-only constructor rejects a non-null value' => [
             '[{"value":null},{"value":1}]',
-            JsonType::array($class),
+            static fn(): JsonType => JsonType::array($class),
             'Could not create ' . $class . ' from the JSON object: Field [1].value must be of type null, int given.',
             DecodeErrorKind::InvalidValue,
         ];

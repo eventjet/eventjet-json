@@ -38,8 +38,9 @@ final class LiteralDeclarationErrorCases
         }
         $case = '\\' . StringBackedStatus::class . '::Ready';
         foreach (['param', 'var'] as $tag) {
-            $class = CollectionDeclarationFixture::create('\\' . StringBackedStatus::class, $case, $tag);
-            yield 'an enum case keeps its name as written in ' . $tag => [
+            $name = 'an enum case keeps its name as written in ' . $tag;
+            $class = CollectionDeclarationFixture::create('\\' . StringBackedStatus::class, $case, $tag, $name);
+            yield $name => [
                 '{"value":"pending"}',
                 $class,
                 'Could not create '

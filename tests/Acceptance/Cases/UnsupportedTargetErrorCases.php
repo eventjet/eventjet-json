@@ -21,7 +21,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface;
 final class UnsupportedTargetErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -34,7 +34,7 @@ final class UnsupportedTargetErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -80,7 +80,7 @@ final class UnsupportedTargetErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -99,7 +99,7 @@ final class UnsupportedTargetErrorCases
         }
         yield 'list item type cannot implement JsonSerializable' => [
             '[]',
-            JsonType::array(JsonSerializableTarget::class),
+            static fn(): JsonType => JsonType::array(JsonSerializableTarget::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableTarget from the JSON object: Target type implements JsonSerializable. Its custom JSON representation may not match its constructor parameters, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -118,7 +118,7 @@ final class UnsupportedTargetErrorCases
         ];
         yield 'root list enum cannot implement JsonSerializable' => [
             '[]',
-            JsonType::array(JsonSerializableStatus::class),
+            static fn(): JsonType => JsonType::array(JsonSerializableStatus::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableStatus from the JSON object: Target type is an enum that implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -133,44 +133,44 @@ final class UnsupportedTargetErrorCases
         ];
         yield 'list item type cannot be an interface' => [
             '[]',
-            JsonType::array(RootTargetInterface::class),
+            static fn(): JsonType => JsonType::array(RootTargetInterface::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface from the JSON object: Target type is an interface. JSON does not identify a concrete implementation to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         yield 'list item type cannot be an abstract class' => [
             '[]',
-            JsonType::array(AbstractRootTarget::class),
+            static fn(): JsonType => JsonType::array(AbstractRootTarget::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget from the JSON object: Target type is an abstract class. JSON does not identify a concrete subclass to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         $nonFinal = 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\InheritedPublicProperty from the JSON object: Target type is a non-final class. Collection items may be subclasses, whose runtime class JSON does not identify.';
         yield 'list item type cannot be a non-final class' => [
             '[]',
-            JsonType::array(InheritedPublicProperty::class),
+            static fn(): JsonType => JsonType::array(InheritedPublicProperty::class),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         yield 'map value type cannot be a non-final class' => [
             '{}',
-            JsonType::map(InheritedPublicProperty::class),
+            static fn(): JsonType => JsonType::map(InheritedPublicProperty::class),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         yield 'nested descriptor item type cannot be a non-final class' => [
             '[]',
-            JsonType::array(JsonType::map(InheritedPublicProperty::class)),
+            static fn(): JsonType => JsonType::array(JsonType::map(InheritedPublicProperty::class)),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         yield 'list item type cannot be a non-backed enum' => [
             '[]',
-            JsonType::array(NonBackedStatus::class),
+            static fn(): JsonType => JsonType::array(NonBackedStatus::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus from the JSON object: Target type non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
         yield 'list item type cannot have a private constructor' => [
             '[]',
-            JsonType::array(PrivateConstructorTarget::create()::class),
+            static fn(): JsonType => JsonType::array(PrivateConstructorTarget::create()::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\PrivateConstructorTarget from the JSON object: Target class has a private constructor, which cannot be called to create the object.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

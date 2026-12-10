@@ -40,7 +40,7 @@ final class NonFiniteNumberErrorCases
     ];
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -60,7 +60,7 @@ final class NonFiniteNumberErrorCases
                     ];
                     yield 'cached ' . $name => [
                         sprintf('[{"value":%s},{"value":%s}]', sprintf($json, 1), sprintf($json, $number)),
-                        JsonType::array($class),
+                        static fn(): JsonType => JsonType::array($class),
                         self::message($class, '[1].' . $path, $infinity),
                         DecodeErrorKind::InvalidValue,
                     ];

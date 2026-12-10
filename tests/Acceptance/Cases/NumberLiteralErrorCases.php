@@ -96,7 +96,7 @@ final class NumberLiteralErrorCases
             '01000000000000000000001',
             (string) PHP_INT_MAX . '0',
             '9223372036854775808',
-            '-9223372036854775809',
+            ...self::integerSpellingsBeyondRange(),
         ];
         $groups = [
             [self::LITERAL_DECLARATIONS, [...$integers, '1e999', '-1E999', '1_0e99_9', '.1e999']],
@@ -110,5 +110,18 @@ final class NumberLiteralErrorCases
                 }
             }
         }
+    }
+
+    /** @return list<string> */
+    private static function integerSpellingsBeyondRange(): array
+    {
+        $spellings = [];
+        foreach (new IntegerSpellings()->generate(perBase: 10) as [$spelling, $value]) {
+            if ($value !== null) {
+                continue;
+            }
+            $spellings[] = $spelling;
+        }
+        return $spellings;
     }
 }

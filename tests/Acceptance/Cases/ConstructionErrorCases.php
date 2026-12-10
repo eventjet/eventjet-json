@@ -18,7 +18,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\VariadicConstructorTarget;
 final class ConstructionErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -160,7 +160,7 @@ final class ConstructionErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -208,7 +208,7 @@ final class ConstructionErrorCases
      * An error from a class constant that refers to a missing constant names the class that declares it, also when
      * that class is nested.
      *
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
      * @throws \RuntimeException
      */
     private static function unresolvableConstants(): iterable
@@ -226,7 +226,7 @@ final class ConstructionErrorCases
         ];
         yield 'root list item with a nested class constant that refers to a missing constant' => [
             '[{"child":{"value":"a"}}]',
-            JsonType::array($parent),
+            static fn(): JsonType => JsonType::array($parent),
             $message,
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -271,7 +271,7 @@ final class ConstructionErrorCases
 
     /**
      * @param class-string $class
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
      */
     private static function unknownClasses(string $class): iterable
     {
@@ -286,7 +286,7 @@ final class ConstructionErrorCases
         ];
         yield 'unknown item class' => [
             '[]',
-            JsonType::array($missingClass),
+            static fn(): JsonType => JsonType::array($missingClass),
             'Could not create ' . $missingClass . ' from the JSON object: Class "' . $missingClass . '" does not exist',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

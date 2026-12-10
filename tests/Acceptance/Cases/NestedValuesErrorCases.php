@@ -13,7 +13,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\NestedObjectFields;
 final class NestedValuesErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -53,7 +53,7 @@ final class NestedValuesErrorCases
         ];
         yield 'nested list of maps rejects an object' => [
             '[{}]',
-            JsonType::array(JsonType::array(JsonType::map(EmptyObject::class))),
+            static fn(): JsonType => JsonType::array(JsonType::array(JsonType::map(EmptyObject::class))),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject from the JSON object: Field [0] must be of type list<ArrayObject<string, Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject>>, stdClass given.',
             DecodeErrorKind::InvalidValue,
         ];

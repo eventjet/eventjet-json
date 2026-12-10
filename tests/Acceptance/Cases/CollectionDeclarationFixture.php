@@ -44,10 +44,18 @@ final class CollectionDeclarationFixture
      * Returns the name of a class with the field. The class is declared when it is first used, so that data providers
      * stay cheap: mutation testing builds every data set of a test class for each mutant. See {@see self::autoload()}.
      *
+     * Calls with the same field share a class, and with it what the decoder caches for that class. A case that checks
+     * something the decoder computes only once per class passes its own name as $case, so that it computes it itself:
+     * mutation testing runs only the cases that cover a mutated line.
+     *
      * @return class-string
      */
-    public static function create(string $nativeType, string|PhpTypeExpression $declaration, string $tag): string
-    {
+    public static function create(
+        string $nativeType,
+        string|PhpTypeExpression $declaration,
+        string $tag,
+        string $case = '',
+    ): string {
         $declaration = (string) $declaration;
         $doc = match (true) {
             $declaration === '' => '',
@@ -57,7 +65,7 @@ final class CollectionDeclarationFixture
         $field = $tag === 'param'
             ? $doc . "\n" . 'public function __construct(public ' . $nativeType . ' $value) {}'
             : $doc . "\n" . 'public ' . $nativeType . ' $value;';
-        $class = 'InvalidCollection_' . sha1($field);
+        $class = 'InvalidCollection_' . sha1($case . $field);
         self::$fields[$class] = $field;
         /** @var class-string */
         return $class;

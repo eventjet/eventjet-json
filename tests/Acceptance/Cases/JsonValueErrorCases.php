@@ -21,7 +21,7 @@ use function sprintf;
 final class JsonValueErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|JsonType<list<mixed>>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, array{0: string, 1: class-string|\Closure(): JsonType<list<mixed>>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
@@ -75,7 +75,7 @@ final class JsonValueErrorCases
     /**
      * Declarations that cannot decode, whatever the input.
      *
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
@@ -136,7 +136,7 @@ final class JsonValueErrorCases
         ];
         foreach ([
             'root' => ['{}', JsonValue::class],
-            'root collection item' => ['[]', JsonType::array(JsonValue::class)],
+            'root collection item' => ['[]', static fn(): JsonType => JsonType::array(JsonValue::class)],
         ] as $label => [$json, $type]) {
             yield 'JsonValue as the ' . $label => [
                 $json,

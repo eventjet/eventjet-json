@@ -88,7 +88,7 @@ final class AnyKeyMapCases
 
     /**
      * @api Called by PHPUnit through DataProviderExternal.
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>|object>, string, DecodeErrorKind}>
+     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>|object>, string, DecodeErrorKind}>
      * @throws \RuntimeException
      */
     public static function errors(): iterable
@@ -106,8 +106,9 @@ final class AnyKeyMapCases
                 DecodeErrorKind::InvalidValue,
             ];
         }
-        $class = CollectionDeclarationFixture::create('\\ArrayObject', 'ArrayObject<string, int>', 'param');
-        yield 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key' => [
+        $name = 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key';
+        $class = CollectionDeclarationFixture::create('\\ArrayObject', 'ArrayObject<string, int>', 'param', $name);
+        yield $name => [
             '{"value":{"a":1,"42":2}}',
             $class,
             'Could not create '
@@ -117,7 +118,7 @@ final class AnyKeyMapCases
         ];
         yield 'JsonType::map() still rejects a name that PHP converts to an integer key' => [
             '{"200":{}}',
-            JsonType::map(EmptyObject::class),
+            static fn(): JsonType => JsonType::map(EmptyObject::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject from the JSON object: Field  has numeric-looking member name 200, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
             DecodeErrorKind::InvalidValue,
         ];

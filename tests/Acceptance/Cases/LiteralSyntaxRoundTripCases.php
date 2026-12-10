@@ -125,7 +125,21 @@ final class LiteralSyntaxRoundTripCases
                 '\\' . StringBackedStatus::class . '|string',
                 StringBackedStatus::Ready,
             ],
+            ...self::integerSpellings(),
         ];
+    }
+
+    /** @return list<array{string, string, int}> */
+    private static function integerSpellings(): array
+    {
+        $values = [];
+        foreach (new IntegerSpellings()->generate(perBase: 10) as [$spelling, $value]) {
+            if ($value === null) {
+                continue;
+            }
+            $values[] = [$spelling, 'int', $value];
+        }
+        return $values;
     }
 
     /**
