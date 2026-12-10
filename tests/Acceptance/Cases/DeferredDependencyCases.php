@@ -27,40 +27,43 @@ final class DeferredDependencyCases
     public static function loading(): array
     {
         $cases = [];
-        $unknown = ', which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.';
         foreach ([
             'a constructor parameter' => [
                 'DeferredParameterClass',
                 'DeferredParameterClass',
                 'param',
-                'uses unknown class DeferredParameterClass' . $unknown,
+                static fn(string $class): string => UnknownClassMessage::of($class, 'DeferredParameterClass'),
                 DecodeErrorKind::UnsupportedDeclaration,
             ],
             'a property' => [
                 'DeferredPropertyClass',
                 'DeferredPropertyClass',
                 'var',
-                'uses unknown class DeferredPropertyClass' . $unknown,
+                static fn(string $class): string => UnknownClassMessage::of($class, 'DeferredPropertyClass'),
                 DecodeErrorKind::UnsupportedDeclaration,
             ],
             'a union member' => [
                 'DeferredUnionClass|int',
                 'DeferredUnionClass',
                 'var',
-                'must be of type DeferredUnionClass|int, stdClass given.',
+                static fn(string $class): string => (
+                    'Could not create '
+                    . $class
+                    . ' from the JSON object: Field value must be of type DeferredUnionClass|int, stdClass given.'
+                ),
                 DecodeErrorKind::InvalidValue,
             ],
-        ] as $label => [$native, $dependency, $tag, $error, $kind]) {
+        ] as $label => [$native, $dependency, $tag, $message, $kind]) {
             $cases['a class defined after a failed decode, in ' . $label] =
                 /** @return list<LoadingStep> */
-                static function () use ($native, $dependency, $tag, $error, $kind): array {
+                static function () use ($native, $dependency, $tag, $message, $kind): array {
                     $class = CollectionDeclarationFixture::create($native, '', $tag);
                     $scalars = new ScalarFields('a', 1, 1.5, true);
                     return self::steps(
                         DecodeFailure::of(
                             '{"value":' . self::SCALARS . '}',
                             static fn(): string => $class,
-                            'Could not create ' . $class . ' from the JSON object: Field value ' . $error,
+                            $message($class),
                             $kind,
                         ),
                         /** @throws \ReflectionException */

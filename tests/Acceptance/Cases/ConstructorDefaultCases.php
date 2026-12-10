@@ -44,7 +44,7 @@ final class ConstructorDefaultCases
                 $class,
                 $tag,
                 null,
-            ))->rejectedByValidation(ValidationOverrides::unknownClassMessage($class, $unloaded));
+            ))->validatedAs(UnknownClassMessage::of($class, $unloaded));
         }
     }
 

@@ -50,7 +50,7 @@ final class ConstructionErrorCases
             . $class
             . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
-        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedRequiredClass'));
+        )->validatedAs(UnknownClassMessage::of($class, 'UnloadedRequiredClass'));
         $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'var');
         yield 'unloaded class property rejects null' => DecodeFailure::of(
             '{"value":null}',
@@ -59,7 +59,7 @@ final class ConstructionErrorCases
             . $class
             . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
-        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedRequiredClass'));
+        )->validatedAs(UnknownClassMessage::of($class, 'UnloadedRequiredClass'));
         yield 'constructor throws an exception' => DecodeFailure::of(
             '{"value":"rejected"}',
             new ThrowingConstructor('accepted')::class,

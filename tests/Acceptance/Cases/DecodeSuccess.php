@@ -106,9 +106,9 @@ final readonly class DecodeSuccess
     /**
      * The same case, for a type that validateType() rejects although this document decodes.
      */
-    public function rejectedByValidation(string $message): self
+    public function validatedAs(string $validation): self
     {
-        return new self($this->json, $this->type, $this->verify, $message);
+        return new self($this->json, $this->type, $this->verify, $validation);
     }
 
     /**

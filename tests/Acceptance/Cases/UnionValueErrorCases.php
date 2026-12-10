@@ -143,12 +143,12 @@ final class UnionValueErrorCases
             . $class
             . ' from the JSON object: Field value must be of type UnloadedUnionClass|int, stdClass given.',
             DecodeErrorKind::InvalidValue,
-        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedUnionClass'));
+        )->validatedAs(UnknownClassMessage::of($class, 'UnloadedUnionClass'));
         yield 'union with an unloaded class accepts an integer' => DecodeFailure::of(
             '{"value":1,"count":"one"}',
             $class,
             'Could not create ' . $class . ' from the JSON object: Field count must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
-        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedUnionClass'));
+        )->validatedAs(UnknownClassMessage::of($class, 'UnloadedUnionClass'));
     }
 }

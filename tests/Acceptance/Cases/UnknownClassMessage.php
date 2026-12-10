@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-/**
- * Messages for types that validateType() judges differently than decode() suggests, see
- * {@see DecodeFailure::validatedAs()} and {@see DecodeSuccess::rejectedByValidation()}.
- *
- * @internal
- */
-final class ValidationOverrides
+/** @internal */
+final class UnknownClassMessage
 {
-    public static function unknownClassMessage(string $class, string $unknown): string
+    /**
+     * The message for a class whose field `value` names a class that is not loaded.
+     */
+    public static function of(string $class, string $unknown): string
     {
         return (
             'Could not create '
