@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Eventjet\Json\Schema;
 
 use ArrayObject;
-use Eventjet\Json\DecodeError;
 use Eventjet\Json\Field;
-use Eventjet\Json\Internal\MappedObjectSerializer;
+use Eventjet\Json\Internal\Schema\SchemaSerializer;
 use Eventjet\Json\Internal\Wither;
 use Eventjet\Json\JsonValue;
 use Eventjet\Json\OtherMembers;
 use JsonSerializable;
 use Override;
-use ReflectionException;
 use UnexpectedValueException;
 
 /**
@@ -23,6 +21,14 @@ use UnexpectedValueException;
  */
 final readonly class Draft7 implements JsonSerializable
 {
+    /** The JSON names of the keywords whose #[Field] names differ from their properties, for jsonSerialize(). */
+    private const array JSON_NAMES = [
+        'schema' => '$schema',
+        'id' => '$id',
+        'ref' => '$ref',
+        'comment' => '$comment',
+    ];
+
     /**
      * @param list<JsonValue>|null $examples
      * @param Type|list<Type>|null $type
@@ -216,14 +222,12 @@ final readonly class Draft7 implements JsonSerializable
     /**
      * Returns the keywords that the schema has, under their JSON names, followed by its unknown keywords.
      *
-     * @throws DecodeError
-     * @throws ReflectionException
      * @throws UnexpectedValueException If an unknown keyword has the name of a keyword of the draft, because decoding
      *     would bind it to that keyword.
      */
     #[Override]
     public function jsonSerialize(): object
     {
-        return MappedObjectSerializer::serializeWithoutNulls($this);
+        return SchemaSerializer::serialize($this, self::JSON_NAMES);
     }
 }

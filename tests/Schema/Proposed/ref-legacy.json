@@ -1,0 +1,289 @@
+{
+    "description": "$ref legacy validation",
+    "tests": [
+        {
+            "description": "$ref to an identifier inside additionalProperties",
+            "compatibility": "=4",
+            "schema": {
+                "id": "http://example.com/root.json",
+                "allOf": [
+                    {
+                        "$ref": "inner.json"
+                    }
+                ],
+                "additionalProperties": {
+                    "id": "inner.json",
+                    "type": "string"
+                }
+            },
+            "tests": [
+                {
+                    "description": "a string is valid",
+                    "data": "foo",
+                    "valid": true
+                },
+                {
+                    "description": "a non-string is invalid",
+                    "data": 1,
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to an identifier inside additionalItems",
+            "compatibility": "=4",
+            "schema": {
+                "id": "http://example.com/root.json",
+                "allOf": [
+                    {
+                        "$ref": "inner.json"
+                    }
+                ],
+                "additionalItems": {
+                    "id": "inner.json",
+                    "type": "string"
+                }
+            },
+            "tests": [
+                {
+                    "description": "a string is valid",
+                    "data": "foo",
+                    "valid": true
+                },
+                {
+                    "description": "a non-string is invalid",
+                    "data": 1,
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to an identifier inside additionalProperties",
+            "compatibility": "6,<=7",
+            "schema": {
+                "$id": "http://example.com/root.json",
+                "allOf": [
+                    {
+                        "$ref": "inner.json"
+                    }
+                ],
+                "additionalProperties": {
+                    "$id": "inner.json",
+                    "type": "string"
+                }
+            },
+            "tests": [
+                {
+                    "description": "a string is valid",
+                    "data": "foo",
+                    "valid": true
+                },
+                {
+                    "description": "a non-string is invalid",
+                    "data": 1,
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to an identifier inside additionalItems",
+            "compatibility": "6,<=7",
+            "schema": {
+                "$id": "http://example.com/root.json",
+                "allOf": [
+                    {
+                        "$ref": "inner.json"
+                    }
+                ],
+                "additionalItems": {
+                    "$id": "inner.json",
+                    "type": "string"
+                }
+            },
+            "tests": [
+                {
+                    "description": "a string is valid",
+                    "data": "foo",
+                    "valid": true
+                },
+                {
+                    "description": "a non-string is invalid",
+                    "data": 1,
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to identifiers that differ only before the query",
+            "compatibility": "=4",
+            "schema": {
+                "id": "http://example.com/root.json",
+                "properties": {
+                    "a": {
+                        "$ref": "a.json?v=1"
+                    },
+                    "b": {
+                        "$ref": "b.json?v=1"
+                    }
+                },
+                "definitions": {
+                    "a": {
+                        "id": "a.json?v=1",
+                        "type": "string"
+                    },
+                    "b": {
+                        "id": "b.json?v=1",
+                        "type": "integer"
+                    }
+                }
+            },
+            "tests": [
+                {
+                    "description": "matches both",
+                    "data": {
+                        "a": "x",
+                        "b": 1
+                    },
+                    "valid": true
+                },
+                {
+                    "description": "mismatch for a",
+                    "data": {
+                        "a": 1
+                    },
+                    "valid": false
+                },
+                {
+                    "description": "mismatch for b",
+                    "data": {
+                        "b": "x"
+                    },
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to identifiers that differ only before the query",
+            "compatibility": "6,<=7",
+            "schema": {
+                "$id": "http://example.com/root.json",
+                "properties": {
+                    "a": {
+                        "$ref": "a.json?v=1"
+                    },
+                    "b": {
+                        "$ref": "b.json?v=1"
+                    }
+                },
+                "definitions": {
+                    "a": {
+                        "$id": "a.json?v=1",
+                        "type": "string"
+                    },
+                    "b": {
+                        "$id": "b.json?v=1",
+                        "type": "integer"
+                    }
+                }
+            },
+            "tests": [
+                {
+                    "description": "matches both",
+                    "data": {
+                        "a": "x",
+                        "b": 1
+                    },
+                    "valid": true
+                },
+                {
+                    "description": "mismatch for a",
+                    "data": {
+                        "a": 1
+                    },
+                    "valid": false
+                },
+                {
+                    "description": "mismatch for b",
+                    "data": {
+                        "b": "x"
+                    },
+                    "valid": false
+                }
+            ]
+        },
+        {
+            "description": "$ref to a JSON pointer next to an id with the root's URI and a fragment",
+            "compatibility": "=4",
+            "schema": {
+                "id": "http://example.com/root.json",
+                "properties": {
+                    "b": {
+                        "$ref": "#/definitions/b"
+                    }
+                },
+                "definitions": {
+                    "a": {
+                        "id": "http://example.com/root.json#foo",
+                        "type": "integer"
+                    },
+                    "b": {
+                        "type": "string"
+                    }
+                }
+            },
+            "tests": [
+                {
+                    "description": "the pointer resolves against the root",
+                    "data": {
+                        "b": 1
+                    },
+                    "valid": false
+                },
+                {
+                    "description": "valid",
+                    "data": {
+                        "b": "x"
+                    },
+                    "valid": true
+                }
+            ]
+        },
+        {
+            "description": "$ref to a JSON pointer next to an $id with the root's URI and a fragment",
+            "compatibility": "6,<=7",
+            "schema": {
+                "$id": "http://example.com/root.json",
+                "properties": {
+                    "b": {
+                        "$ref": "#/definitions/b"
+                    }
+                },
+                "definitions": {
+                    "a": {
+                        "$id": "http://example.com/root.json#foo",
+                        "type": "integer"
+                    },
+                    "b": {
+                        "type": "string"
+                    }
+                }
+            },
+            "tests": [
+                {
+                    "description": "the pointer resolves against the root",
+                    "data": {
+                        "b": 1
+                    },
+                    "valid": false
+                },
+                {
+                    "description": "valid",
+                    "data": {
+                        "b": "x"
+                    },
+                    "valid": true
+                }
+            ]
+        }
+    ]
+}

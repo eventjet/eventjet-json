@@ -1,0 +1,27 @@
+{
+    "description": "uri validation",
+    "tests": [
+        {
+            "description": "URI IPvFuture literals",
+            "compatibility": "4,<=2020",
+            "tags": [
+                "format-assertion"
+            ],
+            "schema": {
+                "format": "uri"
+            },
+            "tests": [
+                {
+                    "description": "a URI with text before an IPvFuture literal is invalid",
+                    "data": "http://[xv1.a]/",
+                    "valid": false
+                },
+                {
+                    "description": "a URI with a line feed at the end of an IPvFuture literal is invalid",
+                    "data": "http://[v1.a\n]/",
+                    "valid": false
+                }
+            ]
+        }
+    ]
+}
