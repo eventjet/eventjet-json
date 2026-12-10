@@ -70,8 +70,8 @@ final class LoadingCases
      */
     public static function steps(string $name): array
     {
-        $case = self::cases()[$name] ?? null;
-        return $case === null ? [] : $case();
+        $case = self::cases()[$name] ?? throw new \RuntimeException('There is no loading case ' . $name . '.');
+        return $case();
     }
 
     /** @return array<string, Closure(): list<LoadingStep>> */

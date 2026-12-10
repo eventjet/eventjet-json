@@ -17,12 +17,23 @@ use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
 final class RootCollectionRoundTripCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws \ReflectionException
+     * @throws \RuntimeException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$original, $type]) {
+            yield $label => DecodeSuccess::rootRoundTrip($original, $type(...));
+        }
+    }
+
+    /**
      * @return iterable<string, array{list<mixed>|object, callable(): JsonType<list<mixed>|object>}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         yield 'root list of mapped references' => [
             [
@@ -126,18 +137,19 @@ final class RootCollectionRoundTripCases
             [new ArrayObject(['author' => new Person('Ada', 'Lovelace')])],
             static fn(): JsonType => JsonType::array(JsonType::map(Person::class)),
         ];
+        $item = CollectionDeclarationFixture::create(
+            'array',
+            'list<list<int>|non-empty-map<string, bool>|int>',
+            'param',
+        );
         yield 'root list preserves nested list, map, and integer alternatives' => [
-            [CollectionDeclarationFixture::object('array', 'list<list<int>|non-empty-map<string, bool>|int>', 'param', [
+            [CollectionDeclarationFixture::instance($item, 'param', [
                 [],
                 [1],
                 ['01' => false],
                 0,
             ])],
-            /** @throws \RuntimeException */ static fn(): JsonType => JsonType::array(CollectionDeclarationFixture::create(
-                'array',
-                'list<list<int>|non-empty-map<string, bool>|int>',
-                'param',
-            )),
+            static fn(): JsonType => JsonType::array($item),
         ];
         yield 'nested object maps preserve empty maps and special keys' => [
             new ArrayObject([

@@ -98,11 +98,12 @@ final class CollectionsErrorCases
      */
     private static function scalarItems(): iterable
     {
+        $class = CollectionDeclarationFixture::create('array', PhpType::nonEmptyArray(Coordinates::class), 'param');
         yield 'object map declared in PHPDoc rejects null' => [
             '{"value":{"a":null}}',
-            CollectionDeclarationFixture::create('array', PhpType::nonEmptyArray(Coordinates::class), 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', PhpType::nonEmptyArray(Coordinates::class), 'param')
+                . $class
                 . ' from the JSON object: Field value[a] must be of type Eventjet\Json\Test\Acceptance\Fixtures\Coordinates, null given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -119,11 +120,12 @@ final class CollectionsErrorCases
                 . ' from the JSON object: Field value[0] must be of type Eventjet\Json\Test\Acceptance\Fixtures\Coordinates, null given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create('array', PhpType::list(Coordinates::class), 'param');
         yield 'object list declared in PHPDoc rejects null' => [
             '{"value":[null]}',
-            CollectionDeclarationFixture::create('array', PhpType::list(Coordinates::class), 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', PhpType::list(Coordinates::class), 'param')
+                . $class
                 . ' from the JSON object: Field value[0] must be of type Eventjet\Json\Test\Acceptance\Fixtures\Coordinates, null given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -155,43 +157,43 @@ final class CollectionsErrorCases
      */
     private static function declarations(): iterable
     {
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::union(PhpType::list(PhpType::Int), PhpType::String),
+            'var',
+        );
         yield 'collection declaration must match the native array type' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::union(PhpType::list(PhpType::Int), PhpType::String),
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::union(PhpType::list(PhpType::Int), PhpType::String),
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('array', 'list<non-empty-array<int, int>>', 'param');
         yield 'nested map declaration requires string keys' => [
             '{}',
-            CollectionDeclarationFixture::create('array', 'list<non-empty-array<int, int>>', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<non-empty-array<int, int>>', 'param')
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('array', PhpType::list(NonBackedStatus::class), 'param');
         yield 'list items cannot be non-backed enums' => [
             '{}',
-            CollectionDeclarationFixture::create('array', PhpType::list(NonBackedStatus::class), 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', PhpType::list(NonBackedStatus::class), 'param')
+                . $class
                 . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('array', 'list<>', 'var');
         yield 'list declaration requires an item type' => [
             '{}',
-            CollectionDeclarationFixture::create('array', 'list<>', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<>', 'var')
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -226,11 +228,12 @@ final class CollectionsErrorCases
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('?array', 'list<int>', 'var');
         yield 'nullable array declaration must include null' => [
             '{}',
-            CollectionDeclarationFixture::create('?array', 'list<int>', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('?array', 'list<int>', 'var')
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

@@ -19,35 +19,29 @@ final class NestedValuesErrorCases
      */
     public static function errors(): iterable
     {
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
+            'param',
+        );
         yield 'nested nullable list rejects an integer' => [
             '{"value":[42]}',
-            \Eventjet\Json\Test\Acceptance\Cases\CollectionDeclarationFixture::create(
-                'array',
-                PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . \Eventjet\Json\Test\Acceptance\Cases\CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
-                    'param',
-                )
+                . $class
                 . ' from the JSON object: Field value[0] must be of type list<int>, int given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
+            'param',
+        );
         yield 'nested list field rejects an object' => [
             '{"value":{}}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::union(PhpType::list(PhpType::Int), PhpType::Null)),
-                    'param',
-                )
+                . $class
                 . ' from the JSON object: Field value must be of type list<list<int>|null>, stdClass given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -63,15 +57,16 @@ final class NestedValuesErrorCases
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\NestedObjectFields from the JSON object: Field alternate must be of type Eventjet\Json\Test\Acceptance\Fixtures\Person|null, string given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::nonEmptyArray(PhpType::Int)),
+            'var',
+        );
         yield 'nested non-empty map rejects an empty object' => [
             '{"value":[{}]}',
-            CollectionDeclarationFixture::create('array', PhpType::list(PhpType::nonEmptyArray(PhpType::Int)), 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::nonEmptyArray(PhpType::Int)),
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value[0] uses non-empty-array<string, TValue> and cannot accept an empty JSON object. Use ArrayObject<string, TValue> when the map may be empty.',
             DecodeErrorKind::InvalidValue,
         ];

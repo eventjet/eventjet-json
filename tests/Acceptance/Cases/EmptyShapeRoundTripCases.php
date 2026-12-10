@@ -12,12 +12,23 @@ use Eventjet\Json\Test\Acceptance\Fixtures\EmptyObjectFields;
 final class EmptyShapeRoundTripCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws \ReflectionException
+     * @throws \RuntimeException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$expected, $json]) {
+            yield $label => DecodeSuccess::document($json, $expected);
+        }
+    }
+
+    /**
      * @return iterable<string, array{object, string}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         yield 'empty concrete root preserves object shape' => [new EmptyObject(), '{}'];
         yield 'empty objects, lists, and maps remain distinct' => [

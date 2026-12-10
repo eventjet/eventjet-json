@@ -10,7 +10,6 @@ use RuntimeException;
 use function class_exists;
 use function file_put_contents;
 use function is_file;
-use function sha1;
 use function str_starts_with;
 use function sys_get_temp_dir;
 use function tempnam;
@@ -22,6 +21,8 @@ final class CollectionDeclarationFixture
     /** @var array<string, string> The field of each fixture class, by class name. */
     private static array $fields = [];
 
+    private static int $created = 0;
+
     /**
      * @throws \RuntimeException
      * @throws \ReflectionException
@@ -32,10 +33,19 @@ final class CollectionDeclarationFixture
         string $tag,
         mixed $value,
     ): object {
-        $class = new ReflectionClass(self::create($nativeType, $declaration, $tag));
-        $object = $tag === 'param' ? $class->newInstance($value) : $class->newInstance();
+        return self::instance(self::create($nativeType, $declaration, $tag), $tag, $value);
+    }
+
+    /**
+     * @param class-string $class A class from {@see self::create()}.
+     * @throws \ReflectionException
+     */
+    public static function instance(string $class, string $tag, mixed $value): object
+    {
+        $reflection = new ReflectionClass($class);
+        $object = $tag === 'param' ? $reflection->newInstance($value) : $reflection->newInstance();
         if ($tag === 'var') {
-            $class->getProperty('value')->setValue($object, $value);
+            $reflection->getProperty('value')->setValue($object, $value);
         }
         return $object;
     }
@@ -44,18 +54,14 @@ final class CollectionDeclarationFixture
      * Returns the name of a class with the field. The class is declared when it is first used, so that data providers
      * stay cheap: mutation testing builds every data set of a test class for each mutant. See {@see self::autoload()}.
      *
-     * Calls with the same field share a class, and with it what the decoder caches for that class. A case that checks
-     * something the decoder computes only once per class passes its own name as $case, so that it computes it itself:
-     * mutation testing runs only the cases that cover a mutated line.
+     * Every call returns a new class, so that no case finds what the decoder caches for a class filled by an earlier
+     * case: mutation testing runs only the cases that cover a mutated line. Cases that need the same class reuse the
+     * returned name.
      *
      * @return class-string
      */
-    public static function create(
-        string $nativeType,
-        string|PhpTypeExpression $declaration,
-        string $tag,
-        string $case = '',
-    ): string {
+    public static function create(string $nativeType, string|PhpTypeExpression $declaration, string $tag): string
+    {
         $declaration = (string) $declaration;
         $doc = match (true) {
             $declaration === '' => '',
@@ -65,7 +71,7 @@ final class CollectionDeclarationFixture
         $field = $tag === 'param'
             ? $doc . "\n" . 'public function __construct(public ' . $nativeType . ' $value) {}'
             : $doc . "\n" . 'public ' . $nativeType . ' $value;';
-        $class = 'InvalidCollection_' . sha1($case . $field);
+        $class = 'InvalidCollection_' . ++self::$created;
         self::$fields[$class] = $field;
         /** @var class-string */
         return $class;

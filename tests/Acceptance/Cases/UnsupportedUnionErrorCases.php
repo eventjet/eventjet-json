@@ -38,43 +38,38 @@ final class UnsupportedUnionErrorCases
      */
     private static function nonEncodableMembers(): iterable
     {
+        $class = CollectionDeclarationFixture::create('array', 'list<resource|open-resource>', 'var');
         yield 'resource union has no JSON representation' => [
             '{}',
-            CollectionDeclarationFixture::create('array', 'list<resource|open-resource>', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<resource|open-resource>', 'var')
+                . $class
                 . ' from the JSON object: Field value uses non-JSON-encodable type resource, which has no JSON representation.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            '\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|' . NonBackedOutcome::class,
+            '',
+            'var',
+        );
         yield 'native union of non-backed enums has no JSON representation' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                '\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|' . NonBackedOutcome::class,
-                '',
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    '\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|' . NonBackedOutcome::class,
-                    '',
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::nonEmptyArray(PhpType::union(NonBackedStatus::class, NonBackedOutcome::class)),
+            'param',
+        );
         yield 'map union of non-backed enums has no JSON representation' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::nonEmptyArray(PhpType::union(NonBackedStatus::class, NonBackedOutcome::class)),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::nonEmptyArray(PhpType::union(NonBackedStatus::class, NonBackedOutcome::class)),
-                    'param',
-                )
+                . $class
                 . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -125,51 +120,42 @@ final class UnsupportedUnionErrorCases
      */
     private static function nonConcreteMembers(): iterable
     {
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::union(PhpType::Int, PhpType::list(RootTargetInterface::class))),
+            'var',
+        );
         yield 'nested union cannot contain an interface item type' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::list(PhpType::union(PhpType::Int, PhpType::list(RootTargetInterface::class))),
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::union(PhpType::Int, PhpType::list(RootTargetInterface::class))),
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value uses interface Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array|\Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget',
+            PhpType::union(PhpType::list(PhpType::Int), AbstractRootTarget::class),
+            'var',
+        );
         yield 'collection union cannot contain an abstract class' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array|\Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget',
-                PhpType::union(PhpType::list(PhpType::Int), AbstractRootTarget::class),
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array|\Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget',
-                    PhpType::union(PhpType::list(PhpType::Int), AbstractRootTarget::class),
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value uses abstract class Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::union(NonBackedStatus::class, RootTargetInterface::class, PhpType::Int)),
+            'var',
+        );
         yield 'interface union member is rejected before non-backed enum members' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::list(PhpType::union(NonBackedStatus::class, RootTargetInterface::class, PhpType::Int)),
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::union(NonBackedStatus::class, RootTargetInterface::class, PhpType::Int)),
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value uses interface Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -194,19 +180,16 @@ final class UnsupportedUnionErrorCases
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\NullableIntersectionPublicProperty from the JSON object: Field value uses unsupported intersection type Countable&Iterator. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array|(\Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface&\Countable)',
+            PhpType::union(PhpType::list(PhpType::Int), RootTargetInterface::class),
+            'param',
+        );
         yield 'collection union cannot contain an intersection member' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array|(\Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface&\Countable)',
-                PhpType::union(PhpType::list(PhpType::Int), RootTargetInterface::class),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array|(\Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface&\Countable)',
-                    PhpType::union(PhpType::list(PhpType::Int), RootTargetInterface::class),
-                    'param',
-                )
+                . $class
                 . ' from the JSON object: Field value uses unsupported intersection type Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface&Countable. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -219,32 +202,25 @@ final class UnsupportedUnionErrorCases
      */
     private static function collectionDeclarations(): iterable
     {
+        $class = CollectionDeclarationFixture::create('array|\ArrayObject', 'list<int>|ArrayObject', 'var');
         yield 'union map member requires an item declaration' => [
             '{}',
-            CollectionDeclarationFixture::create('array|\ArrayObject', 'list<int>|ArrayObject', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array|\ArrayObject', 'list<int>|ArrayObject', 'var')
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create(
+            'array|\Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|string',
+            PhpType::union(PhpType::list(PhpType::Int), StringBackedStatus::class, PhpType::String, PhpType::Bool),
+            'param',
+        );
         yield 'collection union declaration must match its native members' => [
             '{}',
-            CollectionDeclarationFixture::create(
-                'array|\Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|string',
-                PhpType::union(PhpType::list(PhpType::Int), StringBackedStatus::class, PhpType::String, PhpType::Bool),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array|\Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|string',
-                    PhpType::union(
-                        PhpType::list(PhpType::Int),
-                        StringBackedStatus::class,
-                        PhpType::String,
-                        PhpType::Bool,
-                    ),
-                    'param',
-                )
+                . $class
                 . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

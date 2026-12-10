@@ -33,11 +33,12 @@ final class UnionValueErrorCases
             DecodeErrorKind::InvalidValue,
         ];
         yield from self::unloadedClassMembers();
+        $class = CollectionDeclarationFixture::create('array|string', 'array{0: int, 1?: string}|string', 'param');
         yield 'tuple-or-string field rejects a boolean' => [
             '{"value":false}',
-            CollectionDeclarationFixture::create('array|string', 'array{0: int, 1?: string}|string', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array|string', 'array{0: int, 1?: string}|string', 'param')
+                . $class
                 . ' from the JSON object: Field value must be of type array{0: int, 1?: string}|string, bool given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -47,11 +48,12 @@ final class UnionValueErrorCases
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\DisjointStringBackedEnumUnionField from the JSON object: Field value uses backed enum union Eventjet\Json\Test\Acceptance\Fixtures\StringBackedOutcome|Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which has no case with backing value \'unknown\'.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create('array|string', 'non-empty-list<int>|string', 'var');
         yield 'non-empty-list-or-string field rejects an empty list' => [
             '{"value":[]}',
-            CollectionDeclarationFixture::create('array|string', 'non-empty-list<int>|string', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array|string', 'non-empty-list<int>|string', 'var')
+                . $class
                 . ' from the JSON object: Field value must be of type non-empty-list<int>, empty list given.',
             DecodeErrorKind::InvalidValue,
         ];

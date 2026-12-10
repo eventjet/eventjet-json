@@ -10,21 +10,13 @@ use Eventjet\Json\JsonType;
 use function is_string;
 
 /**
- * Cases for which validateType() returns something else than decode() suggests.
+ * Decode failures for which validateType() returns something else than decode() suggests. Decodable cases that
+ * validation rejects say so themselves, see {@see DecodeSuccess::rejectedByValidation()}.
  *
  * @internal
  */
 final class ValidationOverrides
 {
-    /**
-     * Decodable types that name a class that is not loaded, by the class. decode() does not need the class for null,
-     * but validation needs it for every value.
-     */
-    public const array DECODABLE = [
-        'null satisfies a nullable parameter whose class is not loaded' => 'UnloadedConstructorClass',
-        'null satisfies a nullable public property whose class is not loaded' => 'UnloadedPropertyClass',
-    ];
-
     /**
      * Decode failures for which validateType() returns something else than the rule in
      * {@see DecodeFailureCases::validations()} predicts.
@@ -48,12 +40,11 @@ final class ValidationOverrides
         ];
     }
 
-    /** @param string|JsonType<list<mixed>|object> $type */
-    public static function unknownClassMessage(string|JsonType $type, string $unknown): string
+    public static function unknownClassMessage(string $class, string $unknown): string
     {
         return (
             'Could not create '
-            . (is_string($type) ? $type : '')
+            . $class
             . ' from the JSON object: Field value uses unknown class '
             . $unknown
             . ', which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.'

@@ -36,16 +36,7 @@ final class DecodableGrammarCases
     {
         foreach (DecodableGrammarSource::generated() as $label => [$source, $printed, , $tag]) {
             $class = CollectionDeclarationFixture::create('array', $source, $tag);
-            yield $label . ' is printed without formatting' => [
-                '{"value":7}',
-                $class,
-                'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value must be of type '
-                    . $printed
-                    . ', int given.',
-                DecodeErrorKind::InvalidValue,
-            ];
+            yield $label . ' is printed without formatting' => FieldTypeMismatch::of($class, '7', $printed, 'int');
         }
     }
 }

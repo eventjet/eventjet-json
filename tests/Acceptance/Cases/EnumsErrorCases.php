@@ -26,11 +26,12 @@ final class EnumsErrorCases
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus from the JSON object: Field [0][0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which expects a int backing value; string given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param');
         yield 'enum list declared in PHPDoc rejects null' => [
             '{"value":[null]}',
-            CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param')
+                . $class
                 . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which expects a int backing value; null given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -60,15 +61,16 @@ final class EnumsErrorCases
                 . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; int given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create(
+            '?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus',
+            '',
+            'var',
+        );
         yield 'nullable non-backed enum rejects a non-null value' => [
             '{"value":1}',
-            CollectionDeclarationFixture::create('?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus', '', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    '?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus',
-                    '',
-                    'var',
-                )
+                . $class
                 . ' from the JSON object: Field value must be of type Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|null, int given.',
             DecodeErrorKind::InvalidValue,
         ];

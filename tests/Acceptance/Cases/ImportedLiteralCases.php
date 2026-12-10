@@ -8,6 +8,8 @@ use Eventjet\Json\DecodeErrorKind;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
 use ReflectionClass;
 
+use function defined;
+
 /**
  * Literal types that doc comments import with grouped, aliased, and unusually spelled `use` statements, and how
  * messages print literals and enum cases.
@@ -18,6 +20,8 @@ final class ImportedLiteralCases
 {
     private const string NAMESPACE = 'ImportingLiterals';
 
+    private static int $copies = 0;
+
     /**
      * @return iterable<string, DecodeSuccess>
      * @throws \ReflectionException
@@ -25,8 +29,12 @@ final class ImportedLiteralCases
      */
     public static function successes(): iterable
     {
+        $namespace = self::copy();
         foreach (self::fields() as $label => [$class, , $value]) {
-            yield $label => DecodeSuccess::roundTrip(new ReflectionClass(self::load($class))->newInstance($value));
+            yield $label => DecodeSuccess::roundTrip(new ReflectionClass(self::className(
+                $namespace,
+                $class,
+            ))->newInstance($value));
         }
     }
 
@@ -36,18 +44,10 @@ final class ImportedLiteralCases
      */
     public static function failures(): iterable
     {
+        $namespace = self::copy();
         foreach (self::fields() as $label => [$class, $printed]) {
-            $class = self::load('Printed\\' . $class);
-            yield $label . ' is printed' => [
-                '{"value":[]}',
-                $class,
-                'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value must be of type '
-                    . $printed
-                    . ', array given.',
-                DecodeErrorKind::InvalidValue,
-            ];
+            $class = self::className($namespace, $class);
+            yield $label . ' is printed' => FieldTypeMismatch::of($class, '[]', $printed, 'array');
         }
     }
 
@@ -72,12 +72,14 @@ final class ImportedLiteralCases
     }
 
     /**
-     * @return class-string
+     * Declares a new copy of the fixture classes and returns its namespace. Every call gets classes of its own, so that
+     * no case finds a doc comment that an earlier case read.
+     *
      * @throws \RuntimeException
      */
-    private static function load(string $class): string
+    private static function copy(): string
     {
-        $namespace = self::NAMESPACE;
+        $namespace = self::NAMESPACE . '\\Copy' . ++self::$copies;
         $status = StringBackedStatus::class;
         $declarations = <<<PHP
                 use const ImportedLiteralConstants\\{READY, ANSWER as Answer};
@@ -102,22 +104,27 @@ final class ImportedLiteralCases
                 final class EnumCaseLabel { /** @param StringBackedStatus::Ready \$value */ public function __construct(public StringBackedStatus \$value) {} }
                 final class LiteralLabels { /** @param 'ready'|42|true|null \$value */ public function __construct(public string|int|bool|null \$value) {} }
             PHP;
-        // Failures decode their own copies, so that each reads the doc comment itself instead of finding it cached.
+        $constants = defined('ImportedLiteralConstants\\READY') ? '' : <<<'PHP'
+                namespace ImportedLiteralConstants {
+                    const READY = 'ready';
+                    const ANSWER = 42;
+                    const FLAG = true;
+                    const SHADOW = 7;
+                    const GROUPED_SHADOW = 8;
+                }
+                PHP;
         CollectionNameSource::load($namespace . '\\GroupedConstImport', <<<PHP
-            namespace ImportedLiteralConstants {
-                const READY = 'ready';
-                const ANSWER = 42;
-                const FLAG = true;
-                const SHADOW = 7;
-                const GROUPED_SHADOW = 8;
-            }
+            {$constants}
             namespace {$namespace} {
             {$declarations}
             }
-            namespace {$namespace}\\Printed {
-            {$declarations}
-            }
             PHP);
+        return $namespace;
+    }
+
+    /** @return class-string */
+    private static function className(string $namespace, string $class): string
+    {
         /** @var class-string */
         return $namespace . '\\' . $class;
     }

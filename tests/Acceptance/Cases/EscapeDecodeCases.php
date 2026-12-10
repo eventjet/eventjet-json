@@ -42,13 +42,8 @@ final class EscapeDecodeCases
     public static function failures(): iterable
     {
         foreach (self::escapes() as $label => [$escape, $bytes]) {
-            yield $label . ' is printed' => ParserSyntaxDecodeCases::mismatch(
-                'string',
-                $escape,
-                '"x"',
-                '"' . $bytes . '"',
-                'string',
-            );
+            $class = CollectionDeclarationFixture::create('string', $escape, 'var');
+            yield $label . ' is printed' => FieldTypeMismatch::of($class, '"x"', '"' . $bytes . '"', 'string');
         }
     }
 

@@ -10,13 +10,25 @@ use Eventjet\Json\Test\Acceptance\Fixtures\Person;
 final class JsonFormattingRoundTripCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws \ReflectionException
+     * @throws \RuntimeException
+     * @throws \InvalidArgumentException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$expected, $json]) {
+            yield $label => DecodeSuccess::document($json, $expected);
+        }
+    }
+
+    /**
      * @return iterable<string, array{object, string}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         yield 'member order: age, middleName, lastName, firstName' => [
             new Person('Ada', 'Lovelace', 'Byron', 36),

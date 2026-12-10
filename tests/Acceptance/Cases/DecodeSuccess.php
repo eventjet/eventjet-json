@@ -28,12 +28,14 @@ final readonly class DecodeSuccess
      * @param Closure(): (class-string|JsonType<list<mixed>|object>) $type
      * @param Closure(mixed, string): void $verify Checks the decoded value against the JSON it was decoded from.
      * @param (Closure(): void)|null $prepare Defines what the type needs after a first decode failed without it.
+     * @param string|null $validation The message of the error that validateType() returns for the type, if any.
      */
     private function __construct(
         public Closure $json,
         public Closure $type,
         public Closure $verify,
         public Closure|null $prepare = null,
+        public string|null $validation = null,
     ) {}
 
     public static function roundTrip(object $original): self
@@ -104,6 +106,14 @@ final readonly class DecodeSuccess
     public static function afterDefining(string $json, Closure $type, Closure $expected, Closure $define): self
     {
         return new self(static fn(): string => $json, $type, self::equalsLosslessly($expected), $define);
+    }
+
+    /**
+     * The same case, for a type that validateType() rejects although this document decodes.
+     */
+    public function rejectedByValidation(string $message): self
+    {
+        return new self($this->json, $this->type, $this->verify, $this->prepare, $message);
     }
 
     /**

@@ -39,7 +39,8 @@ final class ParserSyntaxDecodeCases
     public static function failures(): iterable
     {
         foreach (self::printed() as $label => [$declaration, $printed]) {
-            yield $label => self::mismatch('array', $declaration, '7', $printed, 'int');
+            $class = CollectionDeclarationFixture::create('array', $declaration, 'var');
+            yield $label => FieldTypeMismatch::of($class, '7', $printed, 'int');
         }
         foreach (self::unrecognized() as $label => $declaration) {
             $class = CollectionDeclarationFixture::create('array', $declaration, 'var');
@@ -54,33 +55,6 @@ final class ParserSyntaxDecodeCases
             '1e999',
             'list<int<1e999, max>>',
         );
-    }
-
-    /**
-     * A field of the native type with the declaration, decoded from a JSON value of the wrong type.
-     *
-     * @return array{string, class-string, string, DecodeErrorKind}
-     */
-    public static function mismatch(
-        string $native,
-        string $declaration,
-        string $value,
-        string $printed,
-        string $given,
-    ): array {
-        $class = CollectionDeclarationFixture::create($native, $declaration, 'var');
-        return [
-            '{"value":' . $value . '}',
-            $class,
-            'Could not create '
-                . $class
-                . ' from the JSON object: Field value must be of type '
-                . $printed
-                . ', '
-                . $given
-                . ' given.',
-            DecodeErrorKind::InvalidValue,
-        ];
     }
 
     /** @return iterable<string, array{string, string, bool|float|int|string|list<mixed>}> */

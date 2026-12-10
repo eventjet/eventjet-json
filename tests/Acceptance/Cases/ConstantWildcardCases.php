@@ -34,9 +34,9 @@ final class ConstantWildcardCases
      */
     public static function failures(): iterable
     {
-        yield 'a wildcard between name parts does not match the last part alone' => ParserSyntaxDecodeCases::mismatch(
-            'int',
-            self::constants() . '::A_*B',
+        $class = CollectionDeclarationFixture::create('int', self::constants() . '::A_*B', 'var');
+        yield 'a wildcard between name parts does not match the last part alone' => FieldTypeMismatch::of(
+            $class,
             '2',
             '1',
             'int',

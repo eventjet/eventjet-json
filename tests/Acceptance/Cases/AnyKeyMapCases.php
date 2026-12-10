@@ -106,9 +106,8 @@ final class AnyKeyMapCases
                 DecodeErrorKind::InvalidValue,
             ];
         }
-        $name = 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key';
-        $class = CollectionDeclarationFixture::create('\\ArrayObject', 'ArrayObject<string, int>', 'param', $name);
-        yield $name => [
+        $class = CollectionDeclarationFixture::create('\\ArrayObject', 'ArrayObject<string, int>', 'param');
+        yield 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key' => [
             '{"value":{"a":1,"42":2}}',
             $class,
             'Could not create '

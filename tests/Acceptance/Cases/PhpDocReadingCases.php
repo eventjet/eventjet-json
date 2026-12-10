@@ -19,6 +19,18 @@ use function str_repeat;
 final class PhpDocReadingCases
 {
     /**
+     * @return iterable<string, DecodeSuccess>
+     * @throws ReflectionException
+     * @throws RuntimeException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$object]) {
+            yield $label => DecodeSuccess::roundTrip($object);
+        }
+    }
+
+    /**
      * @return iterable<string, array{object}>
      * @throws ReflectionException
      * @throws RuntimeException

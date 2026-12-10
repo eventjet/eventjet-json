@@ -28,11 +28,12 @@ final class FieldDeclarationErrorCases
             'Could not create DatePeriod from the JSON object: Field start uses no type declaration. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param');
         yield 'non-nullable non-backed enum field is rejected even when absent' => [
             '{}',
-            CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param')
+                . $class
                 . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
@@ -55,11 +56,12 @@ final class FieldDeclarationErrorCases
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\IntersectionPublicProperty from the JSON object: Field value uses unsupported intersection type Countable&Iterator. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var');
         yield 'public property of an unknown class rejects an object' => [
             '{"value":{}}',
-            CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var')
+                . $class
                 . ' from the JSON object: Field value uses unknown class UnknownPublicPropertyType, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

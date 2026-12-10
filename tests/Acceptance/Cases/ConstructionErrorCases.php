@@ -41,19 +41,21 @@ final class ConstructionErrorCases
                 DecodeErrorKind::InvalidValue,
             ];
         }
+        $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param');
         yield 'unloaded class parameter rejects null' => [
             '{"value":null}',
-            CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param')
+                . $class
                 . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
         ];
+        $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'var');
         yield 'unloaded class property rejects null' => [
             '{"value":null}',
-            CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'var')
+                . $class
                 . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
         ];
@@ -166,19 +168,21 @@ final class ConstructionErrorCases
      */
     public static function declarations(): iterable
     {
+        $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param');
         yield 'unloaded class parameter rejects an object' => [
             '{"value":{}}',
-            CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param')
+                . $class
                 . ' from the JSON object: Field value uses unknown class UnloadedRequiredClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];
+        $class = CollectionDeclarationFixture::create('?UnloadedNullableClass', '', 'param');
         yield 'nullable unloaded class parameter rejects an object' => [
             '{"value":{}}',
-            CollectionDeclarationFixture::create('?UnloadedNullableClass', '', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('?UnloadedNullableClass', '', 'param')
+                . $class
                 . ' from the JSON object: Field value uses unknown class UnloadedNullableClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
         ];

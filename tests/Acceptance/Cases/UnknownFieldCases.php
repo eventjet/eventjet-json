@@ -13,11 +13,16 @@ use Eventjet\Json\Test\Acceptance\Fixtures\PublicPropertiesWithConstructor;
 /** @internal */
 final class UnknownFieldCases
 {
-    /**
-     * @api Called by PHPUnit through DataProviderExternal.
-     * @return iterable<string, array{string, NestedObjectFields|Person|PublicPropertiesWithConstructor}>
-     */
-    public static function objects(): iterable
+    /** @return iterable<string, DecodeSuccess> */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$json, $expected]) {
+            yield $label => DecodeSuccess::lossy($json, $expected);
+        }
+    }
+
+    /** @return iterable<string, array{string, NestedObjectFields|Person|PublicPropertiesWithConstructor}> */
+    private static function objects(): iterable
     {
         $person = new Person('Ada', 'Lovelace', null, 36);
 

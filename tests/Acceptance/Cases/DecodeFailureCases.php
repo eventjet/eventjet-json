@@ -57,14 +57,11 @@ final class DecodeFailureCases
                 array_key_exists($label, $overrides) ? $overrides[$label]($type) : $expected,
             ];
         }
-        foreach (DecodeSuccessCases::cases() as $label => [$case]) {
-            $unknown = ValidationOverrides::DECODABLE[$label] ?? null;
-            if ($unknown !== null) {
-                yield 'decodable: ' . $label => [
-                    $case->type,
-                    ValidationOverrides::unknownClassMessage(($case->type)(), $unknown),
-                ];
+        foreach (DecodeSuccessCases::successes() as $label => $case) {
+            if ($case->validation === null) {
+                continue;
             }
+            yield 'decodable: ' . $label => [$case->type, $case->validation];
         }
         foreach (TypeValidationCases::invalid() as $label => [$type, $message]) {
             yield 'declaration: ' . $label => [$type, $message];
