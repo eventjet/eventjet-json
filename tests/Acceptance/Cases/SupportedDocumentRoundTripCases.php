@@ -53,6 +53,7 @@ final class SupportedDocumentRoundTripCases
         yield from UnknownKeywordCases::rejectedEncodings();
         yield from OtherMembersCases::documents();
         yield from OtherMembersErrorCases::documents();
+        yield from FieldMappingErrorCases::documents();
     }
 
     /** @return array<string, Closure(): array{string, class-string, callable(object): bool}> */

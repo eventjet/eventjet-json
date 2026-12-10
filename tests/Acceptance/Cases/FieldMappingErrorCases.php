@@ -8,14 +8,19 @@ use Eventjet\Json\DecodeErrorKind;
 use Eventjet\Json\JsonType;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedBracketHolder;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedBracketReference;
+use Eventjet\Json\Test\Acceptance\Fixtures\MappedCollision;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedDocument;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedProperties;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedReference;
 use Eventjet\Json\Test\Acceptance\Fixtures\MappedSpecialNames;
+use Exception;
 use RuntimeException;
 
+use function json_encode;
 use function sha1;
 use function sprintf;
+
+use const JSON_THROW_ON_ERROR;
 
 /** @internal */
 final class FieldMappingErrorCases
@@ -159,5 +164,32 @@ final class FieldMappingErrorCases
             . ' from the JSON object: Field 0 must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
         );
+    }
+
+    /**
+     * Encoding an object whose class maps two properties to the same JSON name throws the error that decoding the
+     * class returns.
+     *
+     * @return iterable<string, array{string, class-string, callable(object): bool}>
+     */
+    public static function documents(): iterable
+    {
+        $object = new MappedCollision('a', 'b');
+        $expected = sprintf(
+            'Could not create %s from the JSON object: Properties ref and name use the same JSON field name "wire".',
+            MappedCollision::class,
+        );
+        yield 'encoding rejects a class whose properties use the same JSON field name' => [
+            '{"$ref":"a"}',
+            MappedReference::class,
+            static function (object $_) use ($object, $expected): bool {
+                try {
+                    $encoded = json_encode($object, JSON_THROW_ON_ERROR);
+                } catch (Exception $error) {
+                    $encoded = $error->getMessage();
+                }
+                return $encoded === $expected;
+            },
+        ];
     }
 }
