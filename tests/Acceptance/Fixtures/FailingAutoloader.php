@@ -13,6 +13,7 @@ use RuntimeException;
  */
 final class FailingAutoloader
 {
+    /** A property, not a constant: PHPStan and Psalm reject narrowing a constant's literal type to class-string. */
     private static string $target = 'FailingAutoloadTarget';
 
     private static RuntimeException|null $failure = null;

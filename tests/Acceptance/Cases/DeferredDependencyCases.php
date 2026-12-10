@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
+use Closure;
 use Eventjet\Json\JsonType;
 use Eventjet\Json\Test\Acceptance\Fixtures\ScalarFields;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
-use ReflectionClass;
-use ReflectionProperty;
 use RuntimeException;
 
 use function class_alias;
@@ -27,19 +26,16 @@ final class DeferredDependencyCases
     {
         $scalars = new ScalarFields('a', 1, 1.5, true);
         foreach ([
-            'a constructor parameter' => ['DeferredParameterClass', '', 'param'],
-            'a property' => ['DeferredPropertyClass', '', 'var'],
-            'a union member' => ['DeferredUnionClass|int', '', 'var'],
-        ] as $label => [$native, $declaration, $tag]) {
-            $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-            $dependency = $native === 'DeferredUnionClass|int' ? 'DeferredUnionClass' : $native;
+            'a constructor parameter' => ['DeferredParameterClass', 'DeferredParameterClass', 'param'],
+            'a property' => ['DeferredPropertyClass', 'DeferredPropertyClass', 'var'],
+            'a union member' => ['DeferredUnionClass|int', 'DeferredUnionClass', 'var'],
+        ] as $label => [$native, $dependency, $tag]) {
+            $class = CollectionDeclarationFixture::create($native, '', $tag);
             yield 'a class defined after a failed decode, in ' . $label => DecodeSuccess::afterDefining(
                 '{"value":' . self::SCALARS . '}',
                 static fn(): string => $class,
                 /** @throws \ReflectionException */
-                static fn(): object => $tag === 'param'
-                    ? new ReflectionClass($class)->newInstance($scalars)
-                    : self::withValue($class, $scalars),
+                static fn(): object => CollectionDeclarationFixture::instance($class, $tag, $scalars),
                 self::alias(ScalarFields::class, $dependency),
             );
         }
@@ -48,7 +44,7 @@ final class DeferredDependencyCases
             '{"value":"ready"}',
             static fn(): string => $enumUnion,
             /** @throws \ReflectionException */
-            static fn(): object => self::withValue($enumUnion, StringBackedStatus::Ready),
+            static fn(): object => CollectionDeclarationFixture::instance($enumUnion, 'var', StringBackedStatus::Ready),
             self::alias(StringBackedStatus::class, 'DeferredUnionEnum'),
         );
         yield 'a root list item class defined after a failed decode' => DecodeSuccess::afterDefining(
@@ -61,17 +57,6 @@ final class DeferredDependencyCases
         );
     }
 
-    /**
-     * @param class-string $class
-     * @throws \ReflectionException
-     */
-    private static function withValue(string $class, mixed $value): object
-    {
-        $object = new ReflectionClass($class)->newInstanceWithoutConstructor();
-        new ReflectionProperty($class, 'value')->setValue($object, $value);
-        return $object;
-    }
-
     /** @return class-string */
     private static function className(string $name): string
     {
@@ -82,9 +67,9 @@ final class DeferredDependencyCases
     /**
      * @param class-string $class
      * @param non-empty-string $alias
-     * @return \Closure(): void
+     * @return Closure(): void
      */
-    private static function alias(string $class, string $alias): \Closure
+    private static function alias(string $class, string $alias): Closure
     {
         return (
             /** @throws RuntimeException */

@@ -6,6 +6,7 @@ namespace Eventjet\Json\Test\Acceptance\Cases;
 
 use Closure;
 use Eventjet\Json\JsonType;
+use LogicException;
 
 use function is_string;
 
@@ -54,9 +55,14 @@ final class ValidationOverrides
     /** @return Closure(class-string|Closure(): JsonType<list<mixed>|object>): string */
     private static function unknownClass(string $unknown): Closure
     {
-        return static fn(string|Closure $type): string => self::unknownClassMessage(
-            is_string($type) ? $type : '',
-            $unknown,
+        return (
+            /** @throws LogicException */
+            static function (string|Closure $type) use ($unknown): string {
+                if (!is_string($type)) {
+                    throw new LogicException('The unknown class message names a class, not a root type.');
+                }
+                return self::unknownClassMessage($type, $unknown);
+            }
         );
     }
 }
