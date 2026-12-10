@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
+use ArrayObject;
 use Eventjet\Json\Schema\Draft201909;
 use Eventjet\Json\Schema\Draft202012;
 use Eventjet\Json\Schema\Draft4;
@@ -125,6 +126,25 @@ final class ValidatorCases
                 ];
             }
         }
+        yield 'references that share their subschemas in 40 levels' => [self::sharedReferences(40), ['a' => 1]];
+    }
+
+    /**
+     * A chain of subschemas that each apply the next one twice, so that a walk that does not remember the subschemas it
+     * has finished takes 2^$levels steps. The chain sits under a property, so validating a value without it is quick.
+     */
+    private static function sharedReferences(int $levels): Draft202012
+    {
+        /** @var ArrayObject<array-key, Draft202012|bool> $defs */
+        $defs = new ArrayObject();
+        for ($level = 0; $level < $levels; $level++) {
+            $next = new Draft202012(ref: '#/$defs/' . ($level + 1));
+            $defs[(string) $level] = new Draft202012(allOf: [$next, $next]);
+        }
+        $defs[(string) $levels] = new Draft202012(type: Type::Integer);
+        /** @var ArrayObject<array-key, Draft202012|bool> $properties */
+        $properties = new ArrayObject(['b' => new Draft202012(ref: '#/$defs/0')]);
+        return new Draft202012(defs: $defs, properties: $properties);
     }
 
     /**

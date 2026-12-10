@@ -17,6 +17,9 @@ use Eventjet\Json\Schema\Draft7;
 use Eventjet\Json\Schema\Type;
 use Eventjet\Json\Test\Acceptance\Fixtures\FailingSerializer;
 use InvalidArgumentException;
+use JsonException;
+use Throwable;
+use UnexpectedValueException;
 
 use function in_array;
 use function str_starts_with;
@@ -78,7 +81,7 @@ final class ValidatorErrorCases
 
     /**
      * @api Called by PHPUnit through DataProviderExternal.
-     * @return iterable<string, array{Draft4|Draft6|Draft7|Draft201909|Draft202012|bool, (Closure(string): mixed)|null, string, DecodeError|null}>
+     * @return iterable<string, array{Draft4|Draft6|Draft7|Draft201909|Draft202012|bool, (Closure(string): mixed)|null, string, Throwable|null}>
      * @throws InvalidArgumentException
      */
     public static function schemaErrors(): iterable
@@ -105,6 +108,14 @@ final class ValidatorErrorCases
             new Draft202012(ref: '#missing'),
             null,
             'The reference #missing points to no schema.',
+            null,
+        ];
+        /** @var ArrayObject<array-key, Draft202012|bool> $defs */
+        $defs = new ArrayObject(['a' => new Draft202012(id: '#foo')]);
+        yield 'anchor in the fragment of an $id after Draft 7' => [
+            new Draft202012(ref: '#foo', defs: $defs),
+            null,
+            'The reference #foo points to no schema.',
             null,
         ];
         yield 'reference to a value that is not a schema' => [
@@ -219,6 +230,14 @@ final class ValidatorErrorCases
             'The meta-schema https://example.com/meta requires the unknown vocabulary https://example.com/vocab.',
             null,
         ];
+        /** @var ArrayObject<array-key, bool> $numericVocabulary */
+        $numericVocabulary = new ArrayObject(['1' => true]);
+        yield 'custom meta-schema with a required vocabulary whose URI is a number' => [
+            new Draft202012(schema: 'https://example.com/meta'),
+            static fn(): Draft202012 => new Draft202012(vocabulary: $numericVocabulary),
+            'The meta-schema https://example.com/meta requires the unknown vocabulary 1.',
+            null,
+        ];
         yield 'custom meta-schema that names itself, with an unknown required vocabulary' => [
             new Draft202012(schema: 'https://example.com/meta'),
             static fn(): Draft202012 => new Draft202012(schema: 'https://example.com/meta', vocabulary: $vocabulary),
@@ -251,12 +270,40 @@ final class ValidatorErrorCases
             'The keyword at #/x/format must be a string.',
             null,
         ];
+        yield from self::unreadableSchemas();
         $decodeError = new DecodeError(DecodeErrorKind::InvalidJson, 'Invalid JSON: Syntax error');
         yield 'document the loader cannot decode' => [
             new Draft202012(ref: 'https://example.com/broken'),
             static fn(): DecodeError => $decodeError,
             'Could not load https://example.com/broken: Invalid JSON: Syntax error',
             $decodeError,
+        ];
+    }
+
+    /**
+     * Schemas that cannot be written as JSON, so the validator cannot read them.
+     *
+     * @return iterable<string, array{Draft202012, null, string, Throwable}>
+     * @throws InvalidArgumentException
+     */
+    private static function unreadableSchemas(): iterable
+    {
+        yield 'keyword that JSON cannot hold' => [
+            new Draft202012(minimum: NAN),
+            null,
+            'Could not read the schema: Inf and NaN cannot be JSON encoded',
+            new JsonException('Inf and NaN cannot be JSON encoded'),
+        ];
+        $message =
+            'Cannot encode '
+            . Draft202012::class
+            . ', because its property unknownKeywords holds a member named'
+            . ' "type", which is the JSON name of a declared field.';
+        yield 'unknown keyword with the name of a keyword' => [
+            new Draft202012(unknownKeywords: ['type' => new JsonValue('string')]),
+            null,
+            'Could not read the schema: ' . $message,
+            new UnexpectedValueException($message),
         ];
     }
 

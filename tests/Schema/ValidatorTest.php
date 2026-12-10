@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Throwable;
 
 use function array_map;
 use function implode;
@@ -279,13 +280,15 @@ final class ValidatorTest extends TestCase
         Draft4|Draft6|Draft7|Draft201909|Draft202012|bool $schema,
         Closure|null $loader,
         string $message,
-        DecodeError|null $previous,
+        Throwable|null $previous,
     ): void {
         $error = Validator::compile($schema, loader: $loader);
 
         static::assertTrue($error instanceof SchemaError);
         static::assertSame($message, $error->getMessage());
-        static::assertSame($previous, $error->getPrevious());
+        $actual = $error->getPrevious();
+        static::assertSame($previous?->getMessage(), $actual?->getMessage());
+        static::assertSame($previous === null ? null : $previous::class, $actual === null ? null : $actual::class);
     }
 
     #[DataProviderExternal(ValidatorErrorCases::class, 'unsupportedValues')]
