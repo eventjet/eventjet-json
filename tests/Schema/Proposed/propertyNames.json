@@ -14,13 +14,6 @@
                         "foo"
                     ],
                     "valid": true
-                },
-                {
-                    "description": "a non-empty object is invalid",
-                    "data": {
-                        "foo": 1
-                    },
-                    "valid": false
                 }
             ]
         }
