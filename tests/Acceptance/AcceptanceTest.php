@@ -74,6 +74,7 @@ use Eventjet\Json\Internal\PhpDocTypeParser;
 use Eventjet\Json\Internal\PhpDocTypeResolver;
 use Eventjet\Json\Internal\PropertyAttributes;
 use Eventjet\Json\Internal\RootDescriptor;
+use Eventjet\Json\Internal\Schema\SchemaSerializer;
 use Eventjet\Json\Internal\TargetClass;
 use Eventjet\Json\Internal\TypeCompiler;
 use Eventjet\Json\Internal\UnionBuilder;
@@ -234,6 +235,7 @@ use const JSON_THROW_ON_ERROR;
 #[CoversClass(Draft7::class)]
 #[CoversClass(Draft201909::class)]
 #[CoversClass(Draft202012::class)]
+#[CoversClass(SchemaSerializer::class)]
 #[CoversClass(OtherMembers::class)]
 #[CoversClass(OtherMemberRules::class)]
 #[CoversClass(OtherMembersField::class)]

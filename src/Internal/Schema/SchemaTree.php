@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Internal\Schema;
 
-use Eventjet\Json\DecodeError;
 use Eventjet\Json\Schema\Draft201909;
 use Eventjet\Json\Schema\Draft202012;
 use Eventjet\Json\Schema\Draft4;
@@ -37,7 +36,7 @@ final class SchemaTree
                 json_encode($schema->jsonSerialize(), JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR),
                 flags: JSON_THROW_ON_ERROR,
             );
-        } catch (JsonException|DecodeError|UnexpectedValueException $exception) {
+        } catch (JsonException|UnexpectedValueException $exception) {
             throw new SchemaError('Could not read the schema: ' . $exception->getMessage(), $exception);
         }
     }
