@@ -65,7 +65,7 @@ final class DiscriminatedUnionCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws JsonException
      * @throws ReflectionException
      * @throws RuntimeException
@@ -82,20 +82,19 @@ final class DiscriminatedUnionCases
         }
         yield from DiscriminatedValueErrorCases::errors();
         foreach (DiscriminatedDeclarationErrorCases::errors() as $label => [$class, $message]) {
-            yield $label => ['{}', $class, $message, DecodeErrorKind::UnsupportedDeclaration];
+            yield $label => DecodeFailure::of('{}', $class, $message, DecodeErrorKind::UnsupportedDeclaration);
         }
     }
 
     /**
-     * @return array{string, class-string, string, DecodeErrorKind}
      * @throws JsonException
      * @throws ReflectionException
      */
-    private static function undeclaredTag(Document $document): array
+    private static function undeclaredTag(Document $document): DecodeFailure
     {
         $tagged = $document->pickTagged();
         $tagged->replaceTag();
-        return [
+        return DecodeFailure::of(
             json_encode($document->root, JSON_THROW_ON_ERROR),
             $document->root::class,
             sprintf(
@@ -106,19 +105,18 @@ final class DiscriminatedUnionCases
                 var_export($tagged->undeclared(), return: true),
             ),
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
-     * @return array{string, class-string, string, DecodeErrorKind}
      * @throws JsonException
      * @throws ReflectionException
      */
-    private static function missingTag(Document $document): array
+    private static function missingTag(Document $document): DecodeFailure
     {
         $tagged = $document->pickTagged();
         $tagged->replaceTag();
-        return [
+        return DecodeFailure::of(
             $tagged->withoutTag(json_encode($document->root, JSON_THROW_ON_ERROR)),
             $document->root::class,
             sprintf(
@@ -129,6 +127,6 @@ final class DiscriminatedUnionCases
                 $tagged->tag->allowed,
             ),
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

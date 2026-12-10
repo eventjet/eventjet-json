@@ -14,7 +14,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\TupleFields;
 final class TupleValueErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -25,13 +25,13 @@ final class TupleValueErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function itemCounts(): iterable
     {
-        yield 'empty tuple rejects an item' => [
+        yield 'empty tuple rejects an item' => DecodeFailure::of(
             '{"value":[1,"text",3,true,"ready",1,{"firstName":"Ada","lastName":"Lovelace","middleName":null,"age":null}],"empty":[0]}',
             new TupleFields([
                 1,
@@ -44,95 +44,90 @@ final class TupleValueErrorCases
             ])::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\TupleFields from the JSON object: Field empty must be of type array{} with exactly 0 items, 1 given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'optional nested tuple rejects excess items' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'list<array{0?: list<int>}>', 'var');
+        yield 'optional nested tuple rejects excess items' => DecodeFailure::of(
             '{"value":[[[],[]]]}',
-            CollectionDeclarationFixture::create('array', 'list<array{0?: list<int>}>', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<array{0?: list<int>}>', 'var')
-                . ' from the JSON object: Field value[0] must be of type array{0?: list<int>} with between 0 and 1 items, 2 given.',
+            . $class
+            . ' from the JSON object: Field value[0] must be of type array{0?: list<int>} with between 0 and 1 items, 2 given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'tuple rejects fewer than its required items' => [
+        );
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            'array{0: int, 1: string, 2?: bool, 3?: float}',
+            'param',
+        );
+        yield 'tuple rejects fewer than its required items' => DecodeFailure::of(
             '{"value":[1]}',
-            CollectionDeclarationFixture::create('array', 'array{0: int, 1: string, 2?: bool, 3?: float}', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    'array{0: int, 1: string, 2?: bool, 3?: float}',
-                    'param',
-                )
-                . ' from the JSON object: Field value must be of type array{int, string, 2?: bool, 3?: float} with between 2 and 4 items, 1 given.',
+            . $class
+            . ' from the JSON object: Field value must be of type array{int, string, 2?: bool, 3?: float} with between 2 and 4 items, 1 given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function itemTypesAndShapes(): iterable
     {
-        yield 'nullable tuple list rejects a boolean item' => [
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::list(PhpType::union(PhpType::Null, PhpType::tuple(PhpType::Int))),
+            'param',
+        );
+        yield 'nullable tuple list rejects a boolean item' => DecodeFailure::of(
             '{"value":[false]}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::list(PhpType::union(PhpType::Null, PhpType::tuple(PhpType::Int))),
-                'param',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::list(PhpType::union(PhpType::Null, PhpType::tuple(PhpType::Int))),
-                    'param',
-                )
-                . ' from the JSON object: Field value[0] must be of type array{int}, bool given.',
+            . $class
+            . ' from the JSON object: Field value[0] must be of type array{int}, bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'tuple enum alternative rejects an unknown backing value' => [
+        );
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            PhpType::tuple(PhpType::union(IntBackedStatus::class, PhpType::Bool)),
+            'var',
+        );
+        yield 'tuple enum alternative rejects an unknown backing value' => DecodeFailure::of(
             '{"value":[42]}',
-            CollectionDeclarationFixture::create(
-                'array',
-                PhpType::tuple(PhpType::union(IntBackedStatus::class, PhpType::Bool)),
-                'var',
-            ),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    PhpType::tuple(PhpType::union(IntBackedStatus::class, PhpType::Bool)),
-                    'var',
-                )
-                . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which has no case with backing value 42.',
+            . $class
+            . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which has no case with backing value 42.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'tuple rejects an object with numeric member names' => [
+        );
+        $class = CollectionDeclarationFixture::create(
+            'array',
+            'array{0: int, 1: string, 2?: bool, 3?: float}',
+            'param',
+        );
+        yield 'tuple rejects an object with numeric member names' => DecodeFailure::of(
             '{"value":{"0":1,"1":"text"}}',
-            CollectionDeclarationFixture::create('array', 'array{0: int, 1: string, 2?: bool, 3?: float}', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    'array',
-                    'array{0: int, 1: string, 2?: bool, 3?: float}',
-                    'param',
-                )
-                . ' from the JSON object: Field value must be of type array{int, string, 2?: bool, 3?: float}, stdClass given.',
+            . $class
+            . ' from the JSON object: Field value must be of type array{int, string, 2?: bool, 3?: float}, stdClass given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'optional integer tuple item rejects null' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param');
+        yield 'optional integer tuple item rejects null' => DecodeFailure::of(
             '{"value":[null]}',
-            CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param'),
-            'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param')
-                . ' from the JSON object: Field value[0] must be of type int, null given.',
+            $class,
+            'Could not create ' . $class . ' from the JSON object: Field value[0] must be of type int, null given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'optional integer tuple item rejects a numeric string' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param');
+        yield 'optional integer tuple item rejects a numeric string' => DecodeFailure::of(
             '{"value":["1"]}',
-            CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param'),
-            'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{0?: int}', 'param')
-                . ' from the JSON object: Field value[0] must be of type int, string given.',
+            $class,
+            'Could not create ' . $class . ' from the JSON object: Field value[0] must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

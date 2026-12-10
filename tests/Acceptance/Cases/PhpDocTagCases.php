@@ -23,7 +23,7 @@ use function implode;
 final class PhpDocTagCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -498,7 +498,7 @@ final class PhpDocTagCases
      * @param list<string> $lines
      * @param string|null $expected The item type of the list that is read, or null if none is.
      * @param 'param'|'var' $tag
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     private static function read(string $label, array $lines, string|null $expected, string $tag = 'param'): iterable
@@ -511,13 +511,13 @@ final class PhpDocTagCases
      *
      * @param string|null $expected The item type of the list that is read, or null if none is.
      * @param 'param'|'var' $tag
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function document(string $label, string $doc, string|null $expected, string $tag): iterable
     {
         $class = CollectionDeclarationFixture::create('array', $doc, $tag);
-        yield 'PHPDoc tags: ' . $label . ' in ' . $tag => [
+        yield 'PHPDoc tags: ' . $label . ' in ' . $tag => DecodeFailure::of(
             '{"value":[{}]}',
             $class,
             $expected === null
@@ -531,6 +531,6 @@ final class PhpDocTagCases
                 . $expected
                 . ', stdClass given.',
             $expected === null ? DecodeErrorKind::UnsupportedDeclaration : DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

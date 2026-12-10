@@ -27,7 +27,7 @@ final class DiscriminatedValueErrorCases
     private const string DRAWING = 'Could not create ' . Drawing::class . ' from the JSON object: Field ';
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -55,69 +55,69 @@ final class DiscriminatedValueErrorCases
                 'DiscriminatedSpelling',
                 'final class DiscriminatedSpelling { public function __construct(public self|discriminatedspelling $next) {} }',
             );
-            yield 'a class under two names decodes as that class' => [
+            yield 'a class under two names decodes as that class' => DecodeFailure::of(
                 '{"next":null}',
                 $spelled,
                 'Could not create DiscriminatedSpelling from the JSON object: Field next must be of type DiscriminatedSpelling, null given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
         yield 'class union rejects a value that is not an object' => self::drawing(
             '"circle"',
             'main must be of type ' . Circle::class . '|' . Rectangle::class . ', string given.',
         );
-        yield 'field errors after the class is chosen keep their path' => [
+        yield 'field errors after the class is chosen keep their path' => DecodeFailure::of(
             self::drawingJson('{"type":"rectangle","width":"wide","height":1}'),
             Drawing::class,
             'Could not create '
-                . Rectangle::class
-                . ' from the JSON object: Field main.width must be of type int, string given.',
+            . Rectangle::class
+            . ' from the JSON object: Field main.width must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         yield 'nullable class union reports null in its type' => self::drawing(
             '{"type":"circle","radius":1},"background":"none"',
             'background must be of type ' . Circle::class . '|' . Rectangle::class . '|null, string given.',
         );
-        yield 'discriminator with an integer-like JSON name must be present' => [
+        yield 'discriminator with an integer-like JSON name must be present' => DecodeFailure::of(
             '{"value":{}}',
             ZeroTagged::class,
             'Could not create '
-                . ZeroTagged::class
-                . ' from the JSON object: Field value has no member 0, which must be one of \'a\', \'b\'.',
+            . ZeroTagged::class
+            . ' from the JSON object: Field value has no member 0, which must be one of \'a\', \'b\'.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $spellings = CollectionDeclarationFixture::create(
             'array',
             'list<\\' . Person::class . '|\\' . strtolower(Person::class) . '>',
             'param',
         );
-        yield 'union that names one class in two spellings rejects null' => [
+        yield 'union that names one class in two spellings rejects null' => DecodeFailure::of(
             '{"value":[null]}',
             $spellings,
             'Could not create '
-                . $spellings
-                . ' from the JSON object: Field value[0] must be of type '
-                . Person::class
-                . ', null given.',
+            . $spellings
+            . ' from the JSON object: Field value[0] must be of type '
+            . Person::class
+            . ', null given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         yield from self::frames();
-        yield 'mixed union reports its whole type for an unclaimed JSON type' => [
+        yield 'mixed union reports its whole type for an unclaimed JSON type' => DecodeFailure::of(
             '{"value":true,"values":[]}',
             MixedValues::class,
             'Could not create '
-                . MixedValues::class
-                . ' from the JSON object: Field value must be of type '
-                . Circle::class
-                . '|'
-                . Rectangle::class
-                . '|int|string|list<int>|null, bool given.',
+            . MixedValues::class
+            . ' from the JSON object: Field value must be of type '
+            . Circle::class
+            . '|'
+            . Rectangle::class
+            . '|int|string|list<int>|null, bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      */
     private static function frames(): iterable
     {
@@ -126,19 +126,23 @@ final class DiscriminatedValueErrorCases
             . EnumTagged::class
             . ' from the JSON object: Field frames[0].op must be one of 1, 2, 8; ';
         foreach (['"1"' => "'1' given.", '1.0' => 'float given.', '15' => '15 given.'] as $op => $error) {
-            yield 'integer discriminator rejects ' . $op => [
+            yield 'integer discriminator rejects ' . $op => DecodeFailure::of(
                 '{"marks":[],"frames":[{"op":' . $op . ',"sequence":1}]}',
                 EnumTagged::class,
                 $prefix . $error,
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
     }
 
-    /** @return array{string, class-string, string, DecodeErrorKind} */
-    private static function drawing(string $main, string $error): array
+    private static function drawing(string $main, string $error): DecodeFailure
     {
-        return [self::drawingJson($main), Drawing::class, self::DRAWING . $error, DecodeErrorKind::InvalidValue];
+        return DecodeFailure::of(
+            self::drawingJson($main),
+            Drawing::class,
+            self::DRAWING . $error,
+            DecodeErrorKind::InvalidValue,
+        );
     }
 
     private static function drawingJson(string $main): string

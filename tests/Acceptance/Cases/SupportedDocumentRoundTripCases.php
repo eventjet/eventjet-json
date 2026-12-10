@@ -25,13 +25,25 @@ use function file_get_contents;
 final class SupportedDocumentRoundTripCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$json, $class, $isFullyHydrated]) {
+            yield $label => DecodeSuccess::satisfying($json, $class, $isFullyHydrated);
+        }
+    }
+
+    /**
      * @return iterable<string, array{string, class-string, callable(object): bool}>
      * @throws RuntimeException
      * @throws InvalidArgumentException
      * @throws JsonException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         foreach (self::factories() as $name => $factory) {
             yield $name => $factory();

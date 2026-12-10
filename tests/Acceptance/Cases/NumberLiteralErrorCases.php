@@ -23,7 +23,7 @@ use const PHP_INT_MAX;
 final class NumberLiteralErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -40,23 +40,20 @@ final class NumberLiteralErrorCases
         }
     }
 
-    /**
-     * @return array{string, class-string, string, DecodeErrorKind}
-     * @throws RuntimeException
-     */
-    public static function error(string $native, string $declaration, string $tag, string $literal): array
+    /** @throws RuntimeException */
+    public static function error(string $native, string $declaration, string $tag, string $literal): DecodeFailure
     {
         $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-        return [
+        return DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unsupported number literal '
-                . str_replace('_', replace: '', subject: $literal)
-                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
+            . $class
+            . ' from the JSON object: Field value uses unsupported number literal '
+            . str_replace('_', replace: '', subject: $literal)
+            . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /** Pairs of a native type and a declaration with `%s` where the literal goes. */
@@ -96,7 +93,7 @@ final class NumberLiteralErrorCases
             '01000000000000000000001',
             (string) PHP_INT_MAX . '0',
             '9223372036854775808',
-            '-9223372036854775809',
+            ...self::integerSpellingsBeyondRange(),
         ];
         $groups = [
             [self::LITERAL_DECLARATIONS, [...$integers, '1e999', '-1E999', '1_0e99_9', '.1e999']],
@@ -110,5 +107,18 @@ final class NumberLiteralErrorCases
                 }
             }
         }
+    }
+
+    /** @return list<string> */
+    private static function integerSpellingsBeyondRange(): array
+    {
+        $spellings = [];
+        foreach (new IntegerSpellings()->generate(perBase: 10) as [$spelling, $value]) {
+            if ($value !== null) {
+                continue;
+            }
+            $spellings[] = $spelling;
+        }
+        return $spellings;
     }
 }

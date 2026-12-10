@@ -10,67 +10,74 @@ use Eventjet\Json\DecodeErrorKind;
 final class TupleDeclarationErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     public static function errors(): iterable
     {
-        yield 'tuple declaration cannot require an item after an optional item' => [
+        $class = CollectionDeclarationFixture::create('array', 'array{0?: int, string}', 'var');
+        yield 'tuple declaration cannot require an item after an optional item' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'array{0?: int, string}', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{0?: int, string}', 'var')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple integer range rejects reversed bounds' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{int<max, min>}', 'param');
+        yield 'tuple integer range rejects reversed bounds' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'array{int<max, min>}', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{int<max, min>}', 'param')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple integer range rejects a third bound' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{int<min, max, 0>}', 'param');
+        yield 'tuple integer range rejects a third bound' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'array{int<min, max, 0>}', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{int<min, max, 0>}', 'param')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple declaration rejects an unsupported nested map' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'list<array{list<array<string, int>>}>', 'var');
+        yield 'tuple declaration rejects an unsupported nested map' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'list<array{list<array<string, int>>}>', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<array{list<array<string, int>>}>', 'var')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple indices must start at zero' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{1: int}', 'var');
+        yield 'tuple indices must start at zero' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'array{1: int}', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{1: int}', 'var')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple indices must be integers' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'array{a: int}', 'var');
+        yield 'tuple indices must be integers' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'array{a: int}', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'array{a: int}', 'var')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @var, @phpstan-var, @psalm-var, or @phan-var with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'tuple union rejects a generic null declaration' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', 'list<array{0: int}|null<string>>', 'param');
+        yield 'tuple union rejects a generic null declaration' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('array', 'list<array{0: int}|null<string>>', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', 'list<array{0: int}|null<string>>', 'param')
-                . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+            . $class
+            . ' from the JSON object: Field value has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 }

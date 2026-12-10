@@ -45,7 +45,7 @@ final class PhpDocKeywordCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -82,22 +82,22 @@ final class PhpDocKeywordCases
         foreach ($keywords as $keyword) {
             foreach (['param', 'var'] as $tag) {
                 $class = CollectionDeclarationFixture::create('array', 'list<' . $keyword . '>', $tag);
-                yield 'PHPDoc keyword is not recognized: list<' . $keyword . '> in ' . $tag => [
+                yield 'PHPDoc keyword is not recognized: list<' . $keyword . '> in ' . $tag => DecodeFailure::of(
                     '{"value":[]}',
                     $class,
                     PhpDocReadingCases::unrecognized($class, $tag),
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
         $class = CollectionDeclarationFixture::create('array', 'non-empty-array<array-key, int>', 'param');
-        yield 'array-key cannot be a non-empty-array map key' => [
+        yield 'array-key cannot be a non-empty-array map key' => DecodeFailure::of(
             '{"value":{}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unsupported map declaration non-empty-array. Maps must use non-empty-array<string, TValue>, ArrayObject<string, TValue>, or ArrayObject<array-key, TValue>.',
+            . $class
+            . ' from the JSON object: Field value uses unsupported map declaration non-empty-array. Maps must use non-empty-array<string, TValue>, ArrayObject<string, TValue>, or ArrayObject<array-key, TValue>.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 }

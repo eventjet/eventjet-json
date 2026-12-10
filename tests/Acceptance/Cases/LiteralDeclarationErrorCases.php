@@ -15,7 +15,7 @@ use RuntimeException;
 final class LiteralDeclarationErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -28,27 +28,27 @@ final class LiteralDeclarationErrorCases
         ] as [$native, $declaration]) {
             foreach (['param', 'var'] as $tag) {
                 $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-                yield 'unsupported literal declaration ' . $declaration . ' in ' . $tag => [
+                yield 'unsupported literal declaration ' . $declaration . ' in ' . $tag => DecodeFailure::of(
                     '{}',
                     $class,
                     UnresolvedPhpDocTypeErrorCases::message($class, $declaration),
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
         $case = '\\' . StringBackedStatus::class . '::Ready';
         foreach (['param', 'var'] as $tag) {
             $class = CollectionDeclarationFixture::create('\\' . StringBackedStatus::class, $case, $tag);
-            yield 'an enum case keeps its name as written in ' . $tag => [
+            yield 'an enum case keeps its name as written in ' . $tag => DecodeFailure::of(
                 '{"value":"pending"}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value must be of type '
-                    . $case
-                    . ', string given.',
+                . $class
+                . ' from the JSON object: Field value must be of type '
+                . $case
+                . ', string given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
         $classes = '\\' . Coordinates::class . '|\\' . Person::class;
         $enum = '\\' . StringBackedStatus::class;
@@ -57,33 +57,33 @@ final class LiteralDeclarationErrorCases
             $enum . "|'x'|string",
             'param',
         );
-        yield 'class union errors precede literal enum union errors' => [
+        yield 'class union errors precede literal enum union errors' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses multiple class types: '
-                . Coordinates::class
-                . ', '
-                . Person::class
-                . '. No member identifies the class: every class needs a member that declares distinct string, int, or backed enum case literal types, such as @var \'circle\'.',
+            . $class
+            . ' from the JSON object: Field value uses multiple class types: '
+            . Coordinates::class
+            . ', '
+            . Person::class
+            . '. No member identifies the class: every class needs a member that declares distinct string, int, or backed enum case literal types, such as @var \'circle\'.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             $enum . '|string',
             '\\' . ExtendedLiteralFields::class . '::MISSING|string',
             'param',
         );
-        yield 'enum union errors precede unresolved literal errors' => [
+        yield 'enum union errors precede unresolved literal errors' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses backed enum '
-                . StringBackedStatus::class
-                . ' together with its backing type string. JSON cannot distinguish an enum case from the scalar value.',
+            . $class
+            . ' from the JSON object: Field value uses backed enum '
+            . StringBackedStatus::class
+            . ' together with its backing type string. JSON cannot distinguish an enum case from the scalar value.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         foreach ([
             ['int|float', '1|1.0'],
             ['array|int|float', 'list<int>|1|1.0'],
@@ -95,14 +95,14 @@ final class LiteralDeclarationErrorCases
             ['array', 'list<\\' . StringBackedStatus::class . '::Ready|string>'],
         ] as [$native, $declaration]) {
             $class = CollectionDeclarationFixture::create($native, $declaration, 'param');
-            yield 'ambiguous literal declaration ' . $declaration => [
+            yield 'ambiguous literal declaration ' . $declaration => DecodeFailure::of(
                 '{}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value has overlapping literal union members. JSON cannot identify which PHP type to restore.',
+                . $class
+                . ' from the JSON object: Field value has overlapping literal union members. JSON cannot identify which PHP type to restore.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 }

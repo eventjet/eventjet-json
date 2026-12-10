@@ -19,6 +19,18 @@ use function str_repeat;
 final class PhpDocReadingCases
 {
     /**
+     * @return iterable<string, DecodeSuccess>
+     * @throws ReflectionException
+     * @throws RuntimeException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$object]) {
+            yield $label => DecodeSuccess::roundTrip($object);
+        }
+    }
+
+    /**
      * @return iterable<string, array{object}>
      * @throws ReflectionException
      * @throws RuntimeException
@@ -73,7 +85,7 @@ final class PhpDocReadingCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -124,25 +136,25 @@ final class PhpDocReadingCases
             ],
         ] as $label => [$native, $declaration, $tag]) {
             $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-            yield 'PHPDoc reading: ' . $label => [
+            yield 'PHPDoc reading: ' . $label => DecodeFailure::of(
                 '{}',
                 $class,
                 self::unrecognized($class, $tag),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         foreach (['param', 'var'] as $tag) {
             $class = CollectionDeclarationFixture::create('string', '"\\u{110000}"', $tag);
-            yield 'PHPDoc reading: a code point above U+10FFFF matches no JSON string ' . $tag => [
+            yield 'PHPDoc reading: a code point above U+10FFFF matches no JSON string ' . $tag => DecodeFailure::of(
                 '{"value":"x"}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value must be of type "'
-                    . "\xF4\x90\x80\x80"
-                    . '", string given.',
+                . $class
+                . ' from the JSON object: Field value must be of type "'
+                . "\xF4\x90\x80\x80"
+                . '", string given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
     }
 

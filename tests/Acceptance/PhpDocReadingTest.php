@@ -20,12 +20,14 @@ use Eventjet\Json\Test\Acceptance\Cases\PhpDocDocumentCases;
 use Eventjet\Json\Test\Acceptance\Cases\PhpDocReadingCases;
 use Eventjet\Json\Test\Acceptance\Cases\PhpDocTagCases;
 use JsonException;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+use function is_string;
 use function json_encode;
 
 use const JSON_THROW_ON_ERROR;
@@ -149,12 +151,19 @@ final class PhpDocReadingTest extends TestCase
      * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
      * @throws \ReflectionException
      * @throws \RuntimeException
+     * @throws LogicException
      */
     public static function errors(): iterable
     {
-        yield from PhpDocReadingCases::errors();
-        yield from PhpDocTagCases::errors();
-        yield from PhpDocDocumentCases::errors();
+        foreach ([PhpDocReadingCases::errors(), PhpDocTagCases::errors(), PhpDocDocumentCases::errors()] as $cases) {
+            foreach ($cases as $label => $case) {
+                $class = ($case->type)();
+                if (!is_string($class)) {
+                    throw new LogicException('Every PHPDoc reading case decodes a class.');
+                }
+                yield $label => [($case->json)(), $class, $case->message, $case->kind];
+            }
+        }
     }
 
     #[DataProviderExternal(ParserSyntaxCases::class, 'types')]

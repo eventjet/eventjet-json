@@ -159,84 +159,46 @@ final class UnionsRoundTripCases
      */
     private static function listAndScalarMembers(): iterable
     {
+        $item = CollectionDeclarationFixture::create('array|int', 'list<int>|int<5, max>|non-zero-int', 'param');
         yield 'list-or-integer fields preserve empty lists and integer values' => [CollectionDeclarationFixture::object(
             'array',
-            'list<\\'
-            . CollectionDeclarationFixture::create('array|int', 'list<int>|int<5, max>|non-zero-int', 'param')
-            . '>',
+            'list<\\' . $item . '>',
             'param',
             [
-                CollectionDeclarationFixture::object('array|int', 'list<int>|int<5, max>|non-zero-int', 'param', []),
-                CollectionDeclarationFixture::object('array|int', 'list<int>|int<5, max>|non-zero-int', 'param', 0),
-                CollectionDeclarationFixture::object('array|int', 'list<int>|int<5, max>|non-zero-int', 'param', 42),
+                CollectionDeclarationFixture::instance($item, 'param', []),
+                CollectionDeclarationFixture::instance($item, 'param', 0),
+                CollectionDeclarationFixture::instance($item, 'param', 42),
             ],
         )];
+        $item = CollectionDeclarationFixture::create(
+            'array|string',
+            'list<int>|non-empty-map<string, int>|string',
+            'param',
+        );
         yield 'list, map, and string fields retain their distinct shapes' => [CollectionDeclarationFixture::object(
             'array',
-            'list<\\'
-            . CollectionDeclarationFixture::create(
-                'array|string',
-                'list<int>|non-empty-map<string, int>|string',
-                'param',
-            )
-            . '>',
+            'list<\\' . $item . '>',
             'param',
             [
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    'list<int>|non-empty-map<string, int>|string',
-                    'param',
-                    [],
-                ),
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    'list<int>|non-empty-map<string, int>|string',
-                    'param',
-                    [1],
-                ),
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    'list<int>|non-empty-map<string, int>|string',
-                    'param',
-                    ['01' => 42],
-                ),
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    'list<int>|non-empty-map<string, int>|string',
-                    'param',
-                    '',
-                ),
+                CollectionDeclarationFixture::instance($item, 'param', []),
+                CollectionDeclarationFixture::instance($item, 'param', [1]),
+                CollectionDeclarationFixture::instance($item, 'param', ['01' => 42]),
+                CollectionDeclarationFixture::instance($item, 'param', ''),
             ],
         )];
+        $item = CollectionDeclarationFixture::create(
+            'array|string',
+            PhpType::union(PhpType::list(PhpType::Int), PhpType::list(PhpType::Int), PhpType::String),
+            'param',
+        );
         yield 'duplicate list alternatives preserve lists and strings' => [CollectionDeclarationFixture::object(
             'array',
-            'list<\\'
-            . CollectionDeclarationFixture::create(
-                'array|string',
-                PhpType::union(PhpType::list(PhpType::Int), PhpType::list(PhpType::Int), PhpType::String),
-                'param',
-            )
-            . '>',
+            'list<\\' . $item . '>',
             'param',
             [
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    PhpType::union(PhpType::list(PhpType::Int), PhpType::list(PhpType::Int), PhpType::String),
-                    'param',
-                    [],
-                ),
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    PhpType::union(PhpType::list(PhpType::Int), PhpType::list(PhpType::Int), PhpType::String),
-                    'param',
-                    [1],
-                ),
-                CollectionDeclarationFixture::object(
-                    'array|string',
-                    PhpType::union(PhpType::list(PhpType::Int), PhpType::list(PhpType::Int), PhpType::String),
-                    'param',
-                    '',
-                ),
+                CollectionDeclarationFixture::instance($item, 'param', []),
+                CollectionDeclarationFixture::instance($item, 'param', [1]),
+                CollectionDeclarationFixture::instance($item, 'param', ''),
             ],
         )];
     }
@@ -254,67 +216,30 @@ final class UnionsRoundTripCases
             'param',
             [null, new Coordinates(1.0, 2.0), null],
         )];
+        $item = CollectionDeclarationFixture::create(
+            'array|\eventjet\json\test\acceptance\fixtures\coordinates',
+            PhpType::union(PhpType::list(PhpType::Int), Coordinates::class),
+            'param',
+        );
         yield 'list-or-object field matches class names without regard to case' =>
-            [CollectionDeclarationFixture::object(
-                'array',
-                'list<\\'
-                . CollectionDeclarationFixture::create(
-                    'array|\eventjet\json\test\acceptance\fixtures\coordinates',
-                    PhpType::union(PhpType::list(PhpType::Int), Coordinates::class),
-                    'param',
-                )
-                . '>',
-                'param',
-                [
-                    CollectionDeclarationFixture::object(
-                        'array|\eventjet\json\test\acceptance\fixtures\coordinates',
-                        PhpType::union(PhpType::list(PhpType::Int), Coordinates::class),
-                        'param',
-                        [],
-                    ),
-                    CollectionDeclarationFixture::object(
-                        'array|\eventjet\json\test\acceptance\fixtures\coordinates',
-                        PhpType::union(PhpType::list(PhpType::Int), Coordinates::class),
-                        'param',
-                        new Coordinates(3.0, 4.5),
-                    ),
-                ],
-            )];
+            [CollectionDeclarationFixture::object('array', 'list<\\' . $item . '>', 'param', [
+                CollectionDeclarationFixture::instance($item, 'param', []),
+                CollectionDeclarationFixture::instance($item, 'param', new Coordinates(3.0, 4.5)),
+            ])];
+        $item = CollectionDeclarationFixture::create(
+            '\ArrayObject|int|null',
+            PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
+            'param',
+        );
         yield 'map-or-integer-or-null fields preserve each alternative' => [CollectionDeclarationFixture::object(
             'array',
-            'list<\\'
-            . CollectionDeclarationFixture::create(
-                '\ArrayObject|int|null',
-                PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
-                'param',
-            )
-            . '>',
+            'list<\\' . $item . '>',
             'param',
             [
-                CollectionDeclarationFixture::object(
-                    '\ArrayObject|int|null',
-                    PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
-                    'param',
-                    new ArrayObject([]),
-                ),
-                CollectionDeclarationFixture::object(
-                    '\ArrayObject|int|null',
-                    PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
-                    'param',
-                    new ArrayObject(['01' => [0, 1]]),
-                ),
-                CollectionDeclarationFixture::object(
-                    '\ArrayObject|int|null',
-                    PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
-                    'param',
-                    42,
-                ),
-                CollectionDeclarationFixture::object(
-                    '\ArrayObject|int|null',
-                    PhpType::union(PhpType::arrayObject(PhpType::list(PhpType::Int)), PhpType::Int, PhpType::Null),
-                    'param',
-                    null,
-                ),
+                CollectionDeclarationFixture::instance($item, 'param', new ArrayObject([])),
+                CollectionDeclarationFixture::instance($item, 'param', new ArrayObject(['01' => [0, 1]])),
+                CollectionDeclarationFixture::instance($item, 'param', 42),
+                CollectionDeclarationFixture::instance($item, 'param', null),
             ],
         )];
     }

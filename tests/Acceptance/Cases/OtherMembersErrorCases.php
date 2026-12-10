@@ -68,13 +68,13 @@ final class OtherMembersErrorCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
     {
         yield from self::declarations();
-        yield 'number too large for a float in an other member' => [
+        yield 'number too large for a float in an other member' => DecodeFailure::of(
             '{"$id":"a","x":1e400}',
             CollectedMembers::class,
             sprintf(
@@ -82,8 +82,8 @@ final class OtherMembersErrorCases
                 CollectedMembers::class,
             ),
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'number too large for a float in a nested other member' => [
+        );
+        yield 'number too large for a float in a nested other member' => DecodeFailure::of(
             '{"items":[{"$id":"a"},{"$id":"b","0":[-1e400]}]}',
             CollectedMembersList::class,
             sprintf(
@@ -91,13 +91,13 @@ final class OtherMembersErrorCases
                 CollectedMembers::class,
             ),
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
      * Declarations that cannot decode, whatever the input.
      *
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function declarations(): iterable
@@ -107,7 +107,7 @@ final class OtherMembersErrorCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     private static function attributeErrors(): iterable
@@ -118,7 +118,7 @@ final class OtherMembersErrorCases
             'OtherMembersWithoutSerializer',
             ' { ' . $collecting . ' public array $others = []; }',
         );
-        yield '#[OtherMembers] without JsonSerializable' => [
+        yield '#[OtherMembers] without JsonSerializable' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -126,12 +126,12 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = self::declaring(
             'OtherMembersAndFieldWithoutSerializer',
             ' { #[\\' . Field::class . '("a")] public int $x = 0; ' . $collecting . ' public array $others = []; }',
         );
-        yield '#[OtherMembers] and #[Field] without JsonSerializable' => [
+        yield '#[OtherMembers] and #[Field] without JsonSerializable' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -139,7 +139,7 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = self::declaring(
             'OtherMembersTwice',
             $serializable
@@ -149,7 +149,7 @@ final class OtherMembersErrorCases
             . $collecting
             . ' public array $second = []; }',
         );
-        yield '#[OtherMembers] on two properties' => [
+        yield '#[OtherMembers] on two properties' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -157,7 +157,7 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         foreach ([
             'private' => 'private array $others = [];',
             'protected' => 'protected array $others = [];',
@@ -167,7 +167,7 @@ final class OtherMembersErrorCases
                 'OtherMembers_' . sha1($declaration),
                 $serializable . ' ' . $collecting . ' ' . $declaration . ' }',
             );
-            yield '#[OtherMembers] on a ' . $label . ' property' => [
+            yield '#[OtherMembers] on a ' . $label . ' property' => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf(
@@ -175,14 +175,14 @@ final class OtherMembersErrorCases
                     $class,
                 ),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         $base = CollectionNameSource::load(
             'OtherMembersPrivateBase',
             'abstract class OtherMembersPrivateBase { ' . $collecting . ' private array $others = []; }',
         );
         $class = self::declaring('OtherMembersPrivateAncestor', ' extends ' . $base . $serializable . ' }');
-        yield '#[OtherMembers] on a private property of an ancestor' => [
+        yield '#[OtherMembers] on a private property of an ancestor' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -190,7 +190,7 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = self::declaring(
             'OtherMembersBeforeCollision',
             $serializable
@@ -200,7 +200,7 @@ final class OtherMembersErrorCases
             . Field::class
             . '("a")] public int $x = 0; public int $a = 0; }',
         );
-        yield 'colliding JSON names after #[OtherMembers]' => [
+        yield 'colliding JSON names after #[OtherMembers]' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -208,12 +208,12 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = self::declaring(
             'OtherMembersWithField',
             $serializable . ' ' . $collecting . ' #[\\' . Field::class . '("rest")] public array $others = []; }',
         );
-        yield '#[OtherMembers] with #[Field]' => [
+        yield '#[OtherMembers] with #[Field]' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -221,11 +221,11 @@ final class OtherMembersErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     private static function typeErrors(): iterable
@@ -273,7 +273,7 @@ final class OtherMembersErrorCases
                 'OtherMembersType_' . sha1($declaration),
                 self::serializable() . ' ' . $declaration . ' }',
             );
-            yield 'other members declared as ' . $label => [
+            yield 'other members declared as ' . $label => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf(
@@ -282,7 +282,7 @@ final class OtherMembersErrorCases
                     JsonValue::class,
                 ),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 

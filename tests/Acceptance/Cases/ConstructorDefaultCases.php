@@ -23,14 +23,39 @@ use const JSON_THROW_ON_ERROR;
 final class ConstructorDefaultCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws JsonException
+     * @throws ReflectionException
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$json, $expected]) {
+            yield $label => DecodeSuccess::lossy($json, $expected);
+        }
+        // decode() does not need the class for null, but validation needs it for every value.
+        foreach ([
+            'null satisfies a nullable parameter whose class is not loaded' => ['UnloadedConstructorClass', 'param'],
+            'null satisfies a nullable public property whose class is not loaded' => ['UnloadedPropertyClass', 'var'],
+        ] as $label => [$unloaded, $tag]) {
+            $class = CollectionDeclarationFixture::create('?' . $unloaded, '', $tag);
+            yield $label => DecodeSuccess::lossy('{"value":null}', CollectionDeclarationFixture::instance(
+                $class,
+                $tag,
+                null,
+            ))->validatedAs(UnknownClassMessage::of($class, $unloaded));
+        }
+    }
+
+    /**
      * @return iterable<string, array{string, object}>
      * @throws JsonException
      * @throws ReflectionException
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         yield from FieldMappingCases::decoded();
         yield from NumericBoundaryRoundTripCases::decoded();
@@ -65,16 +90,6 @@ final class ConstructorDefaultCases
         yield 'present null overrides a nullable constructor default' => [
             '{"required":"value","nullableCount":null}',
             new DefaultedConstructorFields('value', nullableCount: null),
-        ];
-
-        yield 'null satisfies a nullable parameter whose class is not loaded' => [
-            '{"value":null}',
-            CollectionDeclarationFixture::object('?UnloadedConstructorClass', '', 'param', null),
-        ];
-
-        yield 'null satisfies a nullable public property whose class is not loaded' => [
-            '{"value":null}',
-            CollectionDeclarationFixture::object('?UnloadedPropertyClass', '', 'var', null),
         ];
 
         yield 'omitted public properties keep their constructed state' => [

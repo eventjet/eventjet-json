@@ -14,69 +14,71 @@ use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
 final class EnumsErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     public static function errors(): iterable
     {
-        yield 'nested enum list rejects the wrong backing type' => [
+        yield 'nested enum list rejects the wrong backing type' => DecodeFailure::of(
             '[["1"]]',
-            JsonType::array(JsonType::array(IntBackedStatus::class)),
+            static fn(): JsonType => JsonType::array(JsonType::array(IntBackedStatus::class)),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus from the JSON object: Field [0][0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which expects a int backing value; string given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'enum list declared in PHPDoc rejects null' => [
+        );
+        $class = CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param');
+        yield 'enum list declared in PHPDoc rejects null' => DecodeFailure::of(
             '{"value":[null]}',
-            CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('array', PhpType::list(IntBackedStatus::class), 'param')
-                . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which expects a int backing value; null given.',
+            . $class
+            . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus, which expects a int backing value; null given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $nullableItems = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(StringBackedStatus::class, PhpType::Null)),
             'param',
         );
-        yield 'nullable enum list item rejects the wrong backing type' => [
+        yield 'nullable enum list item rejects the wrong backing type' => DecodeFailure::of(
             '{"value":[1]}',
             $nullableItems,
             'Could not create '
-                . $nullableItems
-                . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; int given.',
+            . $nullableItems
+            . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; int given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $repeatedEnum = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(StringBackedStatus::class, StringBackedStatus::class)),
             'param',
         );
-        yield 'repeated enum union member decodes like the enum' => [
+        yield 'repeated enum union member decodes like the enum' => DecodeFailure::of(
             '{"value":[1]}',
             $repeatedEnum,
             'Could not create '
-                . $repeatedEnum
-                . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; int given.',
+            . $repeatedEnum
+            . ' from the JSON object: Field value[0] uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'nullable non-backed enum rejects a non-null value' => [
+        );
+        $class = CollectionDeclarationFixture::create(
+            '?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus',
+            '',
+            'var',
+        );
+        yield 'nullable non-backed enum rejects a non-null value' => DecodeFailure::of(
             '{"value":1}',
-            CollectionDeclarationFixture::create('?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus', '', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create(
-                    '?\Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus',
-                    '',
-                    'var',
-                )
-                . ' from the JSON object: Field value must be of type Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|null, int given.',
+            . $class
+            . ' from the JSON object: Field value must be of type Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus|null, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'string-backed enum rejects null' => [
+        );
+        yield 'string-backed enum rejects null' => DecodeFailure::of(
             '{"stringStatus":null,"nullableStatus":null,"intStatus":1}',
             BackedEnumFields::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\BackedEnumFields from the JSON object: Field stringStatus uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which expects a string backing value; null given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

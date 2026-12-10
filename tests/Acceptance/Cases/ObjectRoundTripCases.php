@@ -8,13 +8,25 @@ namespace Eventjet\Json\Test\Acceptance\Cases;
 final class ObjectRoundTripCases
 {
     /**
-     * @api Called by PHPUnit through DataProviderExternal.
+     * @return iterable<string, DecodeSuccess>
+     * @throws \ReflectionException
+     * @throws \RuntimeException
+     * @throws \InvalidArgumentException
+     */
+    public static function successes(): iterable
+    {
+        foreach (self::objects() as $label => [$object]) {
+            yield $label => DecodeSuccess::roundTrip($object);
+        }
+    }
+
+    /**
      * @return iterable<string, array{object}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
      */
-    public static function objects(): iterable
+    private static function objects(): iterable
     {
         yield from LiteralTypeCases::objects();
         yield from PhpDocKeywordCases::objects();

@@ -16,66 +16,68 @@ use Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus;
 final class FieldDeclarationErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     public static function errors(): iterable
     {
-        yield 'untyped constructor field is rejected even when absent' => [
+        yield 'untyped constructor field is rejected even when absent' => DecodeFailure::of(
             '{}',
             DatePeriod::class,
             'Could not create DatePeriod from the JSON object: Field start uses no type declaration. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'non-nullable non-backed enum field is rejected even when absent' => [
+        );
+        $class = CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param');
+        yield 'non-nullable non-backed enum field is rejected even when absent' => DecodeFailure::of(
             '{}',
-            CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('\\' . NonBackedStatus::class, '', 'param')
-                . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
+            . $class
+            . ' from the JSON object: Field value uses non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'intersection constructor field is rejected even when absent' => [
+        );
+        yield 'intersection constructor field is rejected even when absent' => DecodeFailure::of(
             '{}',
             new IntersectionTypeField(new ArrayIterator())::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\IntersectionTypeField from the JSON object: Field value uses unsupported intersection type Countable&Iterator. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'mixed constructor field is rejected even when absent' => [
+        );
+        yield 'mixed constructor field is rejected even when absent' => DecodeFailure::of(
             '{}',
             new MixedField(null)::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\MixedField from the JSON object: Field value uses unsupported type mixed. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         yield from self::imprecise();
-        yield 'intersection public property is unsupported' => [
+        yield 'intersection public property is unsupported' => DecodeFailure::of(
             '{"value":{}}',
             new IntersectionPublicProperty()::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\IntersectionPublicProperty from the JSON object: Field value uses unsupported intersection type Countable&Iterator. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'public property of an unknown class rejects an object' => [
+        );
+        $class = CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var');
+        yield 'public property of an unknown class rejects an object' => DecodeFailure::of(
             '{"value":{}}',
-            CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var'),
+            $class,
             'Could not create '
-                . CollectionDeclarationFixture::create('UnknownPublicPropertyType', '', 'var')
-                . ' from the JSON object: Field value uses unknown class UnknownPublicPropertyType, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+            . $class
+            . ' from the JSON object: Field value uses unknown class UnknownPublicPropertyType, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $resource = CollectionDeclarationFixture::create('\resource', '', 'var');
-        yield 'native class named resource is an unknown class' => [
+        yield 'native class named resource is an unknown class' => DecodeFailure::of(
             '{"value":{}}',
             $resource,
             'Could not create '
-                . $resource
-                . ' from the JSON object: Field value uses unknown class resource, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+            . $resource
+            . ' from the JSON object: Field value uses unknown class resource, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function imprecise(): iterable
@@ -107,18 +109,18 @@ final class FieldDeclarationErrorCases
                 . ' from the JSON object: Field value uses unsupported type '
                 . $type
                 . '. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.';
-            yield $label . ' is rejected even when absent' => [
+            yield $label . ' is rejected even when absent' => DecodeFailure::of(
                 '{}',
                 $class,
                 $message,
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
-            yield $label . ' is rejected before PHP sees a value' => [
+            );
+            yield $label . ' is rejected before PHP sees a value' => DecodeFailure::of(
                 '{"value":"s"}',
                 $class,
                 $message,
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 }

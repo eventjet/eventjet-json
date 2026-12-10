@@ -21,7 +21,7 @@ use function sprintf;
 final class JsonValueErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|JsonType<list<mixed>>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
@@ -47,7 +47,7 @@ final class JsonValueErrorCases
                 'INF',
             ],
         ] as $position => [$json, $path, $float]) {
-            yield 'number too large for a float in a JsonValue ' . $position => [
+            yield 'number too large for a float in a JsonValue ' . $position => DecodeFailure::of(
                 $json,
                 JsonValueFields::class,
                 sprintf(
@@ -57,9 +57,9 @@ final class JsonValueErrorCases
                     $float,
                 ),
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
-        yield 'JSON string for a list of JsonValue' => [
+        yield 'JSON string for a list of JsonValue' => DecodeFailure::of(
             '{"value":1,"items":"a","members":{},"nonEmpty":{"a":1},"tuple":[1]}',
             JsonValueFields::class,
             sprintf(
@@ -68,14 +68,14 @@ final class JsonValueErrorCases
                 JsonValue::class,
             ),
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         yield from self::rejectedInputs();
     }
 
     /**
      * Declarations that cannot decode, whatever the input.
      *
-     * @return iterable<string, array{string, class-string|JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws InvalidArgumentException
      * @throws RuntimeException
      */
@@ -84,7 +84,7 @@ final class JsonValueErrorCases
         $jsonValue = '\\' . JsonValue::class;
         foreach (JsonValueLimits::unions() as $label => [$body, $path]) {
             $class = self::declaring('JsonValueUnion_' . sha1($body), $body, '');
-            yield 'JsonValue in a union ' . $label => [
+            yield 'JsonValue in a union ' . $label => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf(
@@ -94,7 +94,7 @@ final class JsonValueErrorCases
                     JsonValue::class,
                 ),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         foreach ([
             'constructor parameter' => 'public function __construct(public ?' . $jsonValue . ' $value = null) {}',
@@ -102,7 +102,7 @@ final class JsonValueErrorCases
             'public property after another field' => 'public int $count = 0; public ?' . $jsonValue . ' $value = null;',
         ] as $label => $body) {
             $class = self::declaring('JsonValueWithoutSerializer_' . sha1($body), $body, '');
-            yield 'JsonValue|null ' . $label . ' without JsonSerializable' => [
+            yield 'JsonValue|null ' . $label . ' without JsonSerializable' => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf(
@@ -111,7 +111,7 @@ final class JsonValueErrorCases
                     JsonValue::class,
                 ),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         $class = self::declaring(
             'JsonValueOtherProperties',
@@ -125,7 +125,7 @@ final class JsonValueErrorCases
             . ' public function jsonSerialize(): mixed { return null; }',
             ' implements \\JsonSerializable',
         );
-        yield 'JsonSerializable without #[Field] or a JsonValue|null property' => [
+        yield 'JsonSerializable without #[Field] or a JsonValue|null property' => DecodeFailure::of(
             '{}',
             $class,
             sprintf(
@@ -133,12 +133,12 @@ final class JsonValueErrorCases
                 $class,
             ),
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         foreach ([
             'root' => ['{}', JsonValue::class],
-            'root collection item' => ['[]', JsonType::array(JsonValue::class)],
+            'root collection item' => ['[]', static fn(): JsonType => JsonType::array(JsonValue::class)],
         ] as $label => [$json, $type]) {
-            yield 'JsonValue as the ' . $label => [
+            yield 'JsonValue as the ' . $label => DecodeFailure::of(
                 $json,
                 $type,
                 sprintf(
@@ -146,14 +146,14 @@ final class JsonValueErrorCases
                     JsonValue::class,
                 ),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 
     /**
      * Input that the JsonValue constructor rejects, passed by the constructor of the target class.
      *
-     * @return iterable<string, array{0: string, 1: class-string, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     private static function rejectedInputs(): iterable
@@ -206,21 +206,21 @@ final class JsonValueErrorCases
             ],
         ] as $label => [$input, $message]) {
             $class = self::constructing('JsonValueRejected_' . sha1($input), $input);
-            yield 'JsonValue rejects ' . $label => [
+            yield 'JsonValue rejects ' . $label => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf('Could not create %s from the JSON object: %s', $class, $message),
                 DecodeErrorKind::ConstructorFailure,
-            ];
+            );
         }
         foreach (JsonValueLimits::nested(513) as $label => $input) {
             $class = self::constructing('JsonValueRejected_' . sha1($input), $input);
-            yield 'JsonValue rejects ' . $label . ' nested 513 levels deep' => [
+            yield 'JsonValue rejects ' . $label . ' nested 513 levels deep' => DecodeFailure::of(
                 '{}',
                 $class,
                 sprintf('Could not create %s from the JSON object: %s', $class, $depth),
                 DecodeErrorKind::ConstructorFailure,
-            ];
+            );
         }
         $class = CollectionNameSource::load(
             'JsonValueSerializerFailure',
@@ -230,13 +230,13 @@ final class JsonValueErrorCases
             . FailingSerializer::class
             . '()); } catch (\\InvalidArgumentException $error) { throw $error->getPrevious() ?? $error; } } }',
         );
-        yield 'JsonValue keeps the exception of a serializer as the previous one' => [
+        yield 'JsonValue keeps the exception of a serializer as the previous one' => DecodeFailure::of(
             '{}',
             $class,
             sprintf('Could not create %s from the JSON object: Serializer failed.', $class),
             DecodeErrorKind::ConstructorFailure,
             FailingSerializer::error(),
-        ];
+        );
     }
 
     /**

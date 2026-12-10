@@ -21,7 +21,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface;
 final class UnsupportedTargetErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -34,53 +34,53 @@ final class UnsupportedTargetErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function rootTypes(): iterable
     {
-        yield 'abstract root class cannot be instantiated' => [
+        yield 'abstract root class cannot be instantiated' => DecodeFailure::of(
             '{}',
             AbstractRootTarget::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget from the JSON object: Target type is an abstract class. JSON does not identify a concrete subclass to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'interface root cannot be instantiated' => [
+        );
+        yield 'interface root cannot be instantiated' => DecodeFailure::of(
             '{}',
             RootTargetInterface::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface from the JSON object: Target type is an interface. JSON does not identify a concrete implementation to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         foreach (['an object' => '{}', 'a name' => '"Ready"'] as $label => $json) {
-            yield 'non-backed enum cannot be a root target for ' . $label => [
+            yield 'non-backed enum cannot be a root target for ' . $label => DecodeFailure::of(
                 $json,
                 NonBackedStatus::class,
                 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus from the JSON object: Target type non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         foreach ([
             'a backing value' => '"ready"',
             'an object' => '{"name":"Ready","value":"ready"}',
         ] as $label => $json) {
-            yield 'enum with custom serialization cannot be a root target for ' . $label => [
+            yield 'enum with custom serialization cannot be a root target for ' . $label => DecodeFailure::of(
                 $json,
                 JsonSerializableStatus::class,
                 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableStatus from the JSON object: Target type is an enum that implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
-        yield 'root class cannot implement JsonSerializable' => [
+        yield 'root class cannot implement JsonSerializable' => DecodeFailure::of(
             '{}',
             JsonSerializableTarget::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableTarget from the JSON object: Target type implements JsonSerializable. Its custom JSON representation may not match its constructor parameters, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -88,112 +88,112 @@ final class UnsupportedTargetErrorCases
     {
         foreach (['param', 'var'] as $tag) {
             $class = CollectionDeclarationFixture::create('\\BackedEnum', '', $tag);
-            yield 'BackedEnum interface is not a concrete enum ' . $tag => [
+            yield 'BackedEnum interface is not a concrete enum ' . $tag => DecodeFailure::of(
                 '{}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value uses interface BackedEnum, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+                . $class
+                . ' from the JSON object: Field value uses interface BackedEnum, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
-        yield 'list item type cannot implement JsonSerializable' => [
+        yield 'list item type cannot implement JsonSerializable' => DecodeFailure::of(
             '[]',
-            JsonType::array(JsonSerializableTarget::class),
+            static fn(): JsonType => JsonType::array(JsonSerializableTarget::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableTarget from the JSON object: Target type implements JsonSerializable. Its custom JSON representation may not match its constructor parameters, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $enumList = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(JsonSerializableStatus::class),
             'param',
         );
-        yield 'list item enum cannot implement JsonSerializable' => [
+        yield 'list item enum cannot implement JsonSerializable' => DecodeFailure::of(
             '{"value":["ready"]}',
             $enumList,
             'Could not create '
-                . $enumList
-                . ' from the JSON object: Field value uses enum Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableStatus, which implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
+            . $enumList
+            . ' from the JSON object: Field value uses enum Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableStatus, which implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'root list enum cannot implement JsonSerializable' => [
+        );
+        yield 'root list enum cannot implement JsonSerializable' => DecodeFailure::of(
             '[]',
-            JsonType::array(JsonSerializableStatus::class),
+            static fn(): JsonType => JsonType::array(JsonSerializableStatus::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\JsonSerializableStatus from the JSON object: Target type is an enum that implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $objectItems = CollectionDeclarationFixture::create('array', 'list<\\stdClass>', 'var');
-        yield 'stdClass list items are unsupported' => [
+        yield 'stdClass list items are unsupported' => DecodeFailure::of(
             '{}',
             $objectItems,
             'Could not create '
-                . $objectItems
-                . ' from the JSON object: Field value uses unsupported type stdClass. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
+            . $objectItems
+            . ' from the JSON object: Field value uses unsupported type stdClass. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'list item type cannot be an interface' => [
+        );
+        yield 'list item type cannot be an interface' => DecodeFailure::of(
             '[]',
-            JsonType::array(RootTargetInterface::class),
+            static fn(): JsonType => JsonType::array(RootTargetInterface::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface from the JSON object: Target type is an interface. JSON does not identify a concrete implementation to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'list item type cannot be an abstract class' => [
+        );
+        yield 'list item type cannot be an abstract class' => DecodeFailure::of(
             '[]',
-            JsonType::array(AbstractRootTarget::class),
+            static fn(): JsonType => JsonType::array(AbstractRootTarget::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\AbstractRootTarget from the JSON object: Target type is an abstract class. JSON does not identify a concrete subclass to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $nonFinal = 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\InheritedPublicProperty from the JSON object: Target type is a non-final class. Collection items may be subclasses, whose runtime class JSON does not identify.';
-        yield 'list item type cannot be a non-final class' => [
+        yield 'list item type cannot be a non-final class' => DecodeFailure::of(
             '[]',
-            JsonType::array(InheritedPublicProperty::class),
+            static fn(): JsonType => JsonType::array(InheritedPublicProperty::class),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'map value type cannot be a non-final class' => [
+        );
+        yield 'map value type cannot be a non-final class' => DecodeFailure::of(
             '{}',
-            JsonType::map(InheritedPublicProperty::class),
+            static fn(): JsonType => JsonType::map(InheritedPublicProperty::class),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'nested descriptor item type cannot be a non-final class' => [
+        );
+        yield 'nested descriptor item type cannot be a non-final class' => DecodeFailure::of(
             '[]',
-            JsonType::array(JsonType::map(InheritedPublicProperty::class)),
+            static fn(): JsonType => JsonType::array(JsonType::map(InheritedPublicProperty::class)),
             $nonFinal,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'list item type cannot be a non-backed enum' => [
+        );
+        yield 'list item type cannot be a non-backed enum' => DecodeFailure::of(
             '[]',
-            JsonType::array(NonBackedStatus::class),
+            static fn(): JsonType => JsonType::array(NonBackedStatus::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus from the JSON object: Target type non-backed enum Eventjet\Json\Test\Acceptance\Fixtures\NonBackedStatus, which cannot be decoded because it has no backing value.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'list item type cannot have a private constructor' => [
+        );
+        yield 'list item type cannot have a private constructor' => DecodeFailure::of(
             '[]',
-            JsonType::array(PrivateConstructorTarget::create()::class),
+            static fn(): JsonType => JsonType::array(PrivateConstructorTarget::create()::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\PrivateConstructorTarget from the JSON object: Target class has a private constructor, which cannot be called to create the object.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'imported interface cannot be a collection item type' => [
+        );
+        yield 'imported interface cannot be a collection item type' => DecodeFailure::of(
             '{}',
             CollectionNameSource::load('CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested\Target_d2d5fe3230fd08878644563a847934cf61283e8a', 'namespace CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested; use \Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface as Item;
 final class Target_d2d5fe3230fd08878644563a847934cf61283e8a {/** @param list<Item> $value */ public function __construct(public array $value) {}} final class LocalPerson {public int $value = 42;} namespace After_d2d5fe3230fd08878644563a847934cf61283e8a; use stdClass as Person, stdClass as ImportedPerson, stdClass as Models, stdClass as Model, stdClass as Status, stdClass as Container;'),
             'Could not create '
-                . CollectionNameSource::load('CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested\Target_d2d5fe3230fd08878644563a847934cf61283e8a', 'namespace CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested; use \Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface as Item;
+            . CollectionNameSource::load('CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested\Target_d2d5fe3230fd08878644563a847934cf61283e8a', 'namespace CollectionNames_d2d5fe3230fd08878644563a847934cf61283e8a\Nested; use \Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface as Item;
 final class Target_d2d5fe3230fd08878644563a847934cf61283e8a {/** @param list<Item> $value */ public function __construct(public array $value) {}} final class LocalPerson {public int $value = 42;} namespace After_d2d5fe3230fd08878644563a847934cf61283e8a; use stdClass as Person, stdClass as ImportedPerson, stdClass as Models, stdClass as Model, stdClass as Status, stdClass as Container;')
-                . ' from the JSON object: Field value uses interface Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+            . ' from the JSON object: Field value uses interface Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'non-final nested class is rejected' => [
+        );
+        yield 'non-final nested class is rejected' => DecodeFailure::of(
             '{"person":{"firstName":"Ada","lastName":"Lovelace"},"value":{},"label":"value"}',
             new ParentClassField(new Person('Ada', 'Lovelace'), new ParentClassFieldBase(), 'value')::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\ParentClassField from the JSON object: Field value uses non-final class Eventjet\Json\Test\Acceptance\Fixtures\ParentClassFieldBase. Values may be subclasses, whose runtime class JSON does not identify.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function serializedEnums(): iterable
@@ -211,18 +211,21 @@ final class Target_d2d5fe3230fd08878644563a847934cf61283e8a {/** @param list<Ite
         ] as $position => [$native, $declaration, $path]) {
             foreach (['param', 'var'] as $tag) {
                 $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-                yield 'backed enum with custom serialization is rejected as ' . $position . ' in ' . $tag => [
+                yield 'backed enum with custom serialization is rejected as '
+                    . $position
+                    . ' in '
+                    . $tag => DecodeFailure::of(
                     '{}',
                     $class,
                     'Could not create '
-                        . $class
-                        . ' from the JSON object: Field '
-                        . $path
-                        . ' uses enum '
-                        . $enum
-                        . ', which implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
+                    . $class
+                    . ' from the JSON object: Field '
+                    . $path
+                    . ' uses enum '
+                    . $enum
+                    . ', which implements JsonSerializable. Its custom JSON representation may not match its cases, so it cannot satisfy the round-trip contract.',
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
     }
