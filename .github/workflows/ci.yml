@@ -105,7 +105,7 @@ jobs:
   mutation-shard:
     name: Mutation tests (shard ${{ matrix.shard }})
     runs-on: ubuntu-26.04
-    timeout-minutes: 47
+    timeout-minutes: 17
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
           restore-keys: analysis-${{ runner.os }}-php8.4-${{ hashFiles('vendor/composer/installed.json', 'phpstan.neon', 'psalm.xml') }}-
       - name: Full mutation coverage of this shard's files
         shell: bash
-        timeout-minutes: 45
+        timeout-minutes: 15
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
