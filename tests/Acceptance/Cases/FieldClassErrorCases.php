@@ -14,7 +14,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\RootTargetInterface;
 final class FieldClassErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     public static function errors(): iterable
@@ -31,12 +31,12 @@ final class FieldClassErrorCases
         ];
         foreach ($fieldErrors as $label => [$type, $reason]) {
             $class = CollectionDeclarationFixture::create('\\' . $type, '', 'param');
-            yield 'field cannot use ' . $label => [
+            yield 'field cannot use ' . $label => DecodeFailure::of(
                 '{}',
                 $class,
                 'Could not create ' . $class . ' from the JSON object: ' . $reason,
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         $classErrors = [
             'class that implements JsonSerializable' => [
@@ -51,12 +51,12 @@ final class FieldClassErrorCases
             ],
         ];
         foreach ($classErrors as $label => [$type, $json, $reason]) {
-            yield 'field reports the declarations of its ' . $label => [
+            yield 'field reports the declarations of its ' . $label => DecodeFailure::of(
                 $json,
                 CollectionDeclarationFixture::create('\\' . $type, '', 'param'),
                 'Could not create ' . $type . ' from the JSON object: ' . $reason,
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         $optional = CollectionNameSource::load(
             'OptionalPrivateConstructorField',
@@ -65,12 +65,13 @@ final class FieldClassErrorCases
             . ' $child = null) {} }',
         );
         foreach (['missing' => '{}', 'null' => '{"child":null}'] as $label => $json) {
-            yield 'nullable field rejects a class with a private constructor when the member is ' . $label => [
+            yield 'nullable field rejects a class with a private constructor when the member is '
+                . $label => DecodeFailure::of(
                 $json,
                 $optional,
                 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\PrivateConstructorTarget from the JSON object: Target class has a private constructor, which cannot be called to create the object.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 }

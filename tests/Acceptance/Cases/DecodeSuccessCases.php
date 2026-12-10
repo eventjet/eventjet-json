@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-use Closure;
-use Eventjet\Json\JsonType;
-
 /** @internal */
 final class DecodeSuccessCases
 {
@@ -26,11 +23,11 @@ final class DecodeSuccessCases
     }
 
     /**
-     * The type of every case that decodes without a first failure and that validation accepts, with the case to decode
-     * after validating, and declarations that only validation reaches.
+     * The type of every case that validation accepts, with the case to decode after validating, and declarations that
+     * only validation reaches.
      *
      * @api Called by PHPUnit through DataProviderExternal.
-     * @return iterable<string, array{0: Closure(): (class-string|JsonType<list<mixed>|object>), 1?: DecodeSuccess}>
+     * @return iterable<string, array{TypeValidation}>
      * @throws \ReflectionException
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
@@ -39,12 +36,14 @@ final class DecodeSuccessCases
     public static function types(): iterable
     {
         foreach (self::successes() as $label => $case) {
-            if ($case->prepare !== null || $case->validation !== null) {
+            if ($case->validation !== null) {
                 continue;
             }
-            yield $label => [$case->type, $case];
+            yield $label => [TypeValidation::ofSuccess($case)];
         }
-        yield from TypeValidationCases::valid();
+        foreach (TypeValidationCases::valid() as $label => $case) {
+            yield $label => [$case];
+        }
     }
 
     /**
@@ -70,6 +69,5 @@ final class DecodeSuccessCases
         yield from DecodableGrammarCases::successes();
         yield from ImportedLiteralCases::successes();
         yield from MappedVisibilityCases::successes();
-        yield from DeferredDependencyCases::successes();
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-use Eventjet\Json\DecodeErrorKind;
-
 /**
  * Collection declarations from {@see DecodableGrammarSource}. The value must round-trip, and a value of the wrong type
  * must make the decoder print the declaration without the formatting.
@@ -31,7 +29,7 @@ final class DecodableGrammarCases
         }
     }
 
-    /** @return iterable<string, array{string, class-string, string, DecodeErrorKind}> */
+    /** @return iterable<string, DecodeFailure> */
     public static function failures(): iterable
     {
         foreach (DecodableGrammarSource::generated() as $label => [$source, $printed, , $tag]) {

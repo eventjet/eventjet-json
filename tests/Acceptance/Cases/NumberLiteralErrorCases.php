@@ -23,7 +23,7 @@ use const PHP_INT_MAX;
 final class NumberLiteralErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -40,23 +40,20 @@ final class NumberLiteralErrorCases
         }
     }
 
-    /**
-     * @return array{string, class-string, string, DecodeErrorKind}
-     * @throws RuntimeException
-     */
-    public static function error(string $native, string $declaration, string $tag, string $literal): array
+    /** @throws RuntimeException */
+    public static function error(string $native, string $declaration, string $tag, string $literal): DecodeFailure
     {
         $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-        return [
+        return DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unsupported number literal '
-                . str_replace('_', replace: '', subject: $literal)
-                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
+            . $class
+            . ' from the JSON object: Field value uses unsupported number literal '
+            . str_replace('_', replace: '', subject: $literal)
+            . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /** Pairs of a native type and a declaration with `%s` where the literal goes. */

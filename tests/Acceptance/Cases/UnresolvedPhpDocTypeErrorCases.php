@@ -19,7 +19,7 @@ use RuntimeException;
 final class UnresolvedPhpDocTypeErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -44,12 +44,12 @@ final class UnresolvedPhpDocTypeErrorCases
         ] as [$native, $declaration, $unresolved]) {
             foreach (['param', 'var'] as $tag) {
                 $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
-                yield 'unresolved PHPDoc type ' . $declaration . ' on ' . $native . ' in ' . $tag => [
+                yield 'unresolved PHPDoc type ' . $declaration . ' on ' . $native . ' in ' . $tag => DecodeFailure::of(
                     '{}',
                     $class,
                     self::message($class, $unresolved),
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
     }

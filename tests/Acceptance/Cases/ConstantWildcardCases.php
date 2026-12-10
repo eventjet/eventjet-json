@@ -29,7 +29,7 @@ final class ConstantWildcardCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     public static function failures(): iterable
@@ -43,17 +43,17 @@ final class ConstantWildcardCases
         );
         $declaration = self::constants() . '::C_*';
         $class = CollectionDeclarationFixture::create('int', $declaration, 'var');
-        yield 'a wildcard that matches a constant with a non-literal value is unsupported' => [
+        yield 'a wildcard that matches a constant with a non-literal value is unsupported' => DecodeFailure::of(
             '{"value":1}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses '
-                . $declaration
-                . ' in its PHPDoc type, which the decoder cannot resolve. Use a type that the decoder supports, or remove'
-                . ' the PHPDoc type to decode the native type.',
+            . $class
+            . ' from the JSON object: Field value uses '
+            . $declaration
+            . ' in its PHPDoc type, which the decoder cannot resolve. Use a type that the decoder supports, or remove'
+            . ' the PHPDoc type to decode the native type.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /** @throws \RuntimeException */

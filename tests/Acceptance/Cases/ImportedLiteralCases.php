@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-use Eventjet\Json\DecodeErrorKind;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
 use ReflectionClass;
 
@@ -39,7 +38,7 @@ final class ImportedLiteralCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     public static function failures(): iterable

@@ -40,7 +40,7 @@ final class NonFiniteNumberErrorCases
     ];
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -52,18 +52,18 @@ final class NonFiniteNumberErrorCases
                 foreach (['param', 'var'] as $tag) {
                     $class = CollectionDeclarationFixture::create($native, $declaration, $tag);
                     $name = sprintf('%s %s %s rejects %s', $tag, $native, $declaration, $number);
-                    yield $name => [
+                    yield $name => DecodeFailure::of(
                         sprintf('{"value":%s}', sprintf($json, $number)),
                         $class,
                         self::message($class, $path, $infinity),
                         DecodeErrorKind::InvalidValue,
-                    ];
-                    yield 'cached ' . $name => [
+                    );
+                    yield 'cached ' . $name => DecodeFailure::of(
                         sprintf('[{"value":%s},{"value":%s}]', sprintf($json, 1), sprintf($json, $number)),
                         static fn(): JsonType => JsonType::array($class),
                         self::message($class, '[1].' . $path, $infinity),
                         DecodeErrorKind::InvalidValue,
-                    ];
+                    );
                 }
             }
         }

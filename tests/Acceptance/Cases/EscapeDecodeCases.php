@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-use Eventjet\Json\DecodeErrorKind;
-
 use function json_encode;
 
 /**
@@ -38,7 +36,7 @@ final class EscapeDecodeCases
         }
     }
 
-    /** @return iterable<string, array{string, class-string, string, DecodeErrorKind}> */
+    /** @return iterable<string, DecodeFailure> */
     public static function failures(): iterable
     {
         foreach (self::escapes() as $label => [$escape, $bytes]) {

@@ -88,62 +88,62 @@ final class AnyKeyMapCases
 
     /**
      * @api Called by PHPUnit through DataProviderExternal.
-     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>|object>, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     public static function errors(): iterable
     {
         foreach (['ArrayObject<array-key, int>', 'ArrayObject<array-key, \\' . Person::class . '>'] as $declaration) {
             $class = CollectionDeclarationFixture::create('\\ArrayObject', $declaration, 'param');
-            yield $declaration . ' names an integer key in a value error' => [
+            yield $declaration . ' names an integer key in a value error' => DecodeFailure::of(
                 '{"value":{"200":"text"}}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value[200] must be of type '
-                    . ($declaration === 'ArrayObject<array-key, int>' ? 'int' : Person::class)
-                    . ', string given.',
+                . $class
+                . ' from the JSON object: Field value[200] must be of type '
+                . ($declaration === 'ArrayObject<array-key, int>' ? 'int' : Person::class)
+                . ', string given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
         $class = CollectionDeclarationFixture::create('\\ArrayObject', 'ArrayObject<string, int>', 'param');
-        yield 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key' => [
+        yield 'ArrayObject<string, T> still rejects a name that PHP converts to an integer key' => DecodeFailure::of(
             '{"value":{"a":1,"42":2}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value has numeric-looking member name 42, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
+            . $class
+            . ' from the JSON object: Field value has numeric-looking member name 42, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'JsonType::map() still rejects a name that PHP converts to an integer key' => [
+        );
+        yield 'JsonType::map() still rejects a name that PHP converts to an integer key' => DecodeFailure::of(
             '{"200":{}}',
             static fn(): JsonType => JsonType::map(EmptyObject::class),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\EmptyObject from the JSON object: Field  has numeric-looking member name 200, which PHP converts to an integer array key. Only ArrayObject<array-key, TValue> fields accept such member names.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         foreach ([
             'ArrayObject<int|string|bool, string>',
             'ArrayObject<int|int, string>',
             'ArrayObject<string>',
         ] as $declaration) {
             $class = CollectionDeclarationFixture::create('\\ArrayObject', $declaration, 'var');
-            yield 'unsupported ArrayObject declaration ' . $declaration => [
+            yield 'unsupported ArrayObject declaration ' . $declaration => DecodeFailure::of(
                 '{}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value uses unsupported map declaration ArrayObject. Maps must use non-empty-array<string, TValue>, ArrayObject<string, TValue>, or ArrayObject<array-key, TValue>.',
+                . $class
+                . ' from the JSON object: Field value uses unsupported map declaration ArrayObject. Maps must use non-empty-array<string, TValue>, ArrayObject<string, TValue>, or ArrayObject<array-key, TValue>.',
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         foreach (['ArrayObject<array-key, array>', 'ArrayObject<int|string, array>'] as $declaration) {
             $class = CollectionDeclarationFixture::create('\\ArrayObject', $declaration, 'var');
-            yield 'any-key map with an unrecognized value declaration ' . $declaration => [
+            yield 'any-key map with an unrecognized value declaration ' . $declaration => DecodeFailure::of(
                 '{}',
                 $class,
                 PhpDocReadingCases::unrecognized($class, 'var'),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
     }
 

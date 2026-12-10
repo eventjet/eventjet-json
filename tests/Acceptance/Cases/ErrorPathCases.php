@@ -14,7 +14,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\Person;
 final class ErrorPathCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -26,40 +26,40 @@ final class ErrorPathCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function quotedMapKeys(): iterable
     {
         $class = CollectionDeclarationFixture::create('array', 'non-empty-array<string, int>', 'param');
-        yield 'error path escapes a quote in a map key' => [
+        yield 'error path escapes a quote in a map key' => DecodeFailure::of(
             '{"value":{"a\"b":"wrong"}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value["a\"b"] must be of type int, string given.',
+            . $class
+            . ' from the JSON object: Field value["a\"b"] must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'error path quotes a dotted map key before a list index' => [
+        );
+        yield 'error path quotes a dotted map key before a list index' => DecodeFailure::of(
             '{"a.b":[{"firstName":1,"lastName":"Lovelace"}]}',
             static fn(): JsonType => JsonType::map(JsonType::array(Person::class)),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\Person from the JSON object: Field ["a.b"][0].firstName must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $class = CollectionDeclarationFixture::create('array', 'non-empty-array<string, int>', 'param');
-        yield 'error path escapes a newline in a map key' => [
+        yield 'error path escapes a newline in a map key' => DecodeFailure::of(
             '{"value":{"a\n":"wrong"}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value["a\n"] must be of type int, string given.',
+            . $class
+            . ' from the JSON object: Field value["a\n"] must be of type int, string given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -70,7 +70,7 @@ final class ErrorPathCases
             '',
             'param',
         );
-        yield 'error path includes nested property and map segments' => [
+        yield 'error path includes nested property and map segments' => DecodeFailure::of(
             '{"value":{"value":{"key":{"value":"unknown"}}}}',
             CollectionDeclarationFixture::create(
                 '\\'
@@ -84,56 +84,56 @@ final class ErrorPathCases
                 'var',
             ),
             'Could not create '
-                . $enum
-                . ' from the JSON object: Field value.value[key].value uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which has no case with backing value \'unknown\'.',
+            . $enum
+            . ' from the JSON object: Field value.value[key].value uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus, which has no case with backing value \'unknown\'.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $inner = CollectionDeclarationFixture::create(
             '\Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|bool|null',
             '',
             'param',
         );
-        yield 'error path includes the nested enum-or-scalar field' => [
+        yield 'error path includes the nested enum-or-scalar field' => DecodeFailure::of(
             '{"value":{"value":[]}}',
             CollectionDeclarationFixture::create('\\' . $inner, '', 'var'),
             'Could not create '
-                . $inner
-                . ' from the JSON object: Field value.value must be of type Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|bool|null, array given.',
+            . $inner
+            . ' from the JSON object: Field value.value must be of type Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus|bool|null, array given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'error path includes an invalid property inside a class-or-scalar union' => [
+        );
+        yield 'error path includes an invalid property inside a class-or-scalar union' => DecodeFailure::of(
             '{"value":{"firstName":42,"lastName":"Lovelace"}}',
             new ClassScalarUnionField(null)::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\Person from the JSON object: Field value.firstName must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function nestedLists(): iterable
     {
-        yield 'error path includes both list indices and the nested property' => [
+        yield 'error path includes both list indices and the nested property' => DecodeFailure::of(
             '{"value":[[{"latitude":true,"longitude":3}]]}',
             CollectionDeclarationFixture::create('array', PhpType::list(PhpType::list(Coordinates::class)), 'param'),
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\Coordinates from the JSON object: Field value[0][0].latitude must be of type float, bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::list(PhpType::union(PhpType::Int, PhpType::Null))),
             'param',
         );
-        yield 'error path includes both indices of an invalid scalar item' => [
+        yield 'error path includes both indices of an invalid scalar item' => DecodeFailure::of(
             '{"value":[[true]]}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value[0][0] must be of type int|null, bool given.',
+            . $class
+            . ' from the JSON object: Field value[0][0] must be of type int|null, bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

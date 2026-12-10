@@ -35,7 +35,7 @@ final class ParserSyntaxDecodeCases
         }
     }
 
-    /** @return iterable<string, array{string, class-string, string, DecodeErrorKind}> */
+    /** @return iterable<string, DecodeFailure> */
     public static function failures(): iterable
     {
         foreach (self::printed() as $label => [$declaration, $printed]) {
@@ -44,12 +44,12 @@ final class ParserSyntaxDecodeCases
         }
         foreach (self::unrecognized() as $label => $declaration) {
             $class = CollectionDeclarationFixture::create('array', $declaration, 'var');
-            yield $label => [
+            yield $label => DecodeFailure::of(
                 '{}',
                 $class,
                 PhpDocReadingCases::unrecognized($class, 'var'),
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
         }
         yield 'numbers that PHP cannot read as written are unsupported' => self::unsupportedNumber(
             '1e999',
@@ -137,20 +137,19 @@ final class ParserSyntaxDecodeCases
         yield 'a tuple declaration rejects a mismatched closing delimiter' => 'array{int>';
     }
 
-    /** @return array{string, class-string, string, DecodeErrorKind} */
-    private static function unsupportedNumber(string $number, string $declaration): array
+    private static function unsupportedNumber(string $number, string $declaration): DecodeFailure
     {
         $class = CollectionDeclarationFixture::create('array', $declaration, 'var');
-        return [
+        return DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unsupported number literal '
-                . $number
-                . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
+            . $class
+            . ' from the JSON object: Field value uses unsupported number literal '
+            . $number
+            . '. Use an integer that PHP reads as written and that fits its integer range, or a finite float that is not an integer range bound.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /** @return list<mixed> */

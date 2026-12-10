@@ -21,7 +21,7 @@ use function sprintf;
 final class FieldMappingErrorCases
 {
     /**
-     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws RuntimeException
      */
     public static function errors(): iterable
@@ -89,75 +89,75 @@ final class FieldMappingErrorCases
                 . ' public function jsonSerialize(): object { return (object) []; }}',
             );
             $message = sprintf('Could not create %s from the JSON object: %s', $class, $reason);
-            yield $label => ['{}', $class, $message, DecodeErrorKind::UnsupportedDeclaration];
-            yield $label . ' empty root collection' => [
+            yield $label => DecodeFailure::of('{}', $class, $message, DecodeErrorKind::UnsupportedDeclaration);
+            yield $label . ' empty root collection' => DecodeFailure::of(
                 '[]',
                 static fn(): JsonType => JsonType::array($class),
                 $message,
                 DecodeErrorKind::UnsupportedDeclaration,
-            ];
+            );
             foreach (['param', 'var'] as $tag) {
-                yield $label . ' omitted nested ' . $tag => [
+                yield $label . ' omitted nested ' . $tag => DecodeFailure::of(
                     '{}',
                     CollectionDeclarationFixture::create('?' . $class, '', $tag),
                     $message,
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
-                yield $label . ' empty list ' . $tag => [
+                );
+                yield $label . ' empty list ' . $tag => DecodeFailure::of(
                     '{"value":[]}',
                     CollectionDeclarationFixture::create('array', 'list<' . $class . '>', $tag),
                     $message,
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
-        yield 'mapped constructor type mismatch' => [
+        yield 'mapped constructor type mismatch' => DecodeFailure::of(
             '{"$ref":42}',
             MappedReference::class,
             'Could not create '
-                . MappedReference::class
-                . ' from the JSON object: Field $ref must be of type string, int given.',
+            . MappedReference::class
+            . ' from the JSON object: Field $ref must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'mapped nested path' => [
+        );
+        yield 'mapped nested path' => DecodeFailure::of(
             '{"$id":"id","links":[{"$ref":42}]}',
             MappedDocument::class,
             'Could not create '
-                . MappedReference::class
-                . ' from the JSON object: Field links[0].$ref must be of type string, int given.',
+            . MappedReference::class
+            . ' from the JSON object: Field links[0].$ref must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'mapped member name that looks like a list index' => [
+        );
+        yield 'mapped member name that looks like a list index' => DecodeFailure::of(
             '{"reference":{"[0]":42}}',
             MappedBracketHolder::class,
             'Could not create '
-                . MappedBracketReference::class
-                . ' from the JSON object: Field reference.[0] must be of type string, int given.',
+            . MappedBracketReference::class
+            . ' from the JSON object: Field reference.[0] must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'mapped public property mismatch' => [
+        );
+        yield 'mapped public property mismatch' => DecodeFailure::of(
             '{"$anchor":false}',
             MappedProperties::class,
             'Could not create '
-                . MappedProperties::class
-                . ' from the JSON object: Field $anchor must be of type string, bool given.',
+            . MappedProperties::class
+            . ' from the JSON object: Field $anchor must be of type string, bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'mapped public collection mismatch' => [
+        );
+        yield 'mapped public collection mismatch' => DecodeFailure::of(
             '{"links":[{"$ref":42}]}',
             MappedProperties::class,
             'Could not create '
-                . MappedReference::class
-                . ' from the JSON object: Field links[0].$ref must be of type string, int given.',
+            . MappedReference::class
+            . ' from the JSON object: Field links[0].$ref must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'numeric mapped constructor mismatch' => [
+        );
+        yield 'numeric mapped constructor mismatch' => DecodeFailure::of(
             '{"0":42}',
             MappedSpecialNames::class,
             'Could not create '
-                . MappedSpecialNames::class
-                . ' from the JSON object: Field 0 must be of type string, int given.',
+            . MappedSpecialNames::class
+            . ' from the JSON object: Field 0 must be of type string, int given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

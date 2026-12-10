@@ -5,18 +5,11 @@ declare(strict_types=1);
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
 use Closure;
-use Eventjet\Json\DecodeError;
-use Eventjet\Json\DecodeErrorKind;
-use Eventjet\Json\JsonType;
 use PHPUnit\Framework\Assert;
 
-use function array_map;
 use function class_exists;
 use function in_array;
-use function json_encode;
 use function str_starts_with;
-
-use const JSON_THROW_ON_ERROR;
 
 /**
  * Decodes documents, then checks which classes the decodes loaded and which names they asked autoloaders for.
@@ -26,17 +19,19 @@ use const JSON_THROW_ON_ERROR;
 final readonly class LoadingStep
 {
     /**
-     * @param list<array{string, class-string|JsonType<list<mixed>|object>, Closure(mixed): void}> $decodes JSON, type, and a check
-     *     of the result.
+     * @param list<DecodeSuccess|DecodeFailure> $decodes
      * @param list<string> $unloaded Classes that the decodes must neither load nor ask autoloaders for.
      * @param list<string> $loaded Classes that must be loaded after the decodes.
      * @param bool $libraryOnly Whether the decodes may ask autoloaders for the library's own classes only.
+     * @param (Closure(): void)|null $before Runs before the decodes, for example to define a class that an earlier
+     *     step decoded without.
      */
     public function __construct(
         public array $decodes,
         public array $unloaded = [],
         public array $loaded = [],
         public bool $libraryOnly = false,
+        public Closure|null $before = null,
     ) {}
 
     /** @param list<string> $requested The names that the decodes asked autoloaders for. */
@@ -58,43 +53,5 @@ final readonly class LoadingStep
                 $class,
             );
         }
-    }
-
-    /**
-     * @param list<object> $objects
-     * @return list<array{string, class-string, Closure(mixed): void}>
-     * @throws \JsonException
-     */
-    public static function roundTrips(array $objects): array
-    {
-        return array_map(
-            /**
-             * @return array{string, class-string, Closure(mixed): void}
-             * @throws \JsonException
-             */
-            static fn(object $object): array => [
-                json_encode($object, JSON_THROW_ON_ERROR),
-                $object::class,
-                self::equals($object),
-            ],
-            $objects,
-        );
-    }
-
-    /** @return Closure(mixed): void */
-    public static function equals(object $expected): Closure
-    {
-        return static function (mixed $decoded) use ($expected): void {
-            Assert::assertEquals($expected, $decoded);
-        };
-    }
-
-    /** @return Closure(mixed): void */
-    public static function fails(DecodeErrorKind $kind): Closure
-    {
-        return static function (mixed $decoded) use ($kind): void {
-            Assert::assertTrue($decoded instanceof DecodeError);
-            Assert::assertSame($kind, $decoded->kind);
-        };
     }
 }

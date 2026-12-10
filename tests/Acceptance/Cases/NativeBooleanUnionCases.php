@@ -39,21 +39,21 @@ final class NativeBooleanUnionCases
         }
     }
 
-    /** @return iterable<string, array{string, class-string, string, DecodeErrorKind}> */
+    /** @return iterable<string, DecodeFailure> */
     public static function errors(): iterable
     {
         foreach (self::declarations() as $native => [$type, $boolean]) {
             $class = CollectionDeclarationFixture::create($native, '', 'param');
-            yield 'native ' . $native . ' rejects ' . var_export(!$boolean, return: true) => [
+            yield 'native ' . $native . ' rejects ' . var_export(!$boolean, return: true) => DecodeFailure::of(
                 '{"value":' . ($boolean ? 'false' : 'true') . '}',
                 $class,
                 'Could not create '
-                    . $class
-                    . ' from the JSON object: Field value must be of type '
-                    . $type
-                    . ', bool given.',
+                . $class
+                . ' from the JSON object: Field value must be of type '
+                . $type
+                . ', bool given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
     }
 

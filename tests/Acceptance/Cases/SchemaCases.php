@@ -202,40 +202,40 @@ final class SchemaCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      */
     public static function errors(): iterable
     {
         foreach (self::empty() as $empty) {
             foreach (['true', 'false'] as $json) {
-                yield sprintf('%s rejects the boolean root %s', $empty::class, $json) => [
+                yield sprintf('%s rejects the boolean root %s', $empty::class, $json) => DecodeFailure::of(
                     $json,
                     $empty::class,
                     'Expected the JSON root to be an object, got bool.',
                     DecodeErrorKind::UnexpectedRootValue,
-                ];
+                );
             }
         }
-        yield 'draft 4 rejects boolean schemas in allOf' => [
+        yield 'draft 4 rejects boolean schemas in allOf' => DecodeFailure::of(
             '{"allOf":[true]}',
             Draft4::class,
             'Could not create '
-                . Draft4::class
-                . ' from the JSON object: Field allOf[0] must be of type '
-                . Draft4::class
-                . ', bool given.',
+            . Draft4::class
+            . ' from the JSON object: Field allOf[0] must be of type '
+            . Draft4::class
+            . ', bool given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'unknown type names the path' => [
+        );
+        yield 'unknown type names the path' => DecodeFailure::of(
             '{"properties":{"a":{"type":"text"}}}',
             Draft7::class,
             'Could not create '
-                . Draft7::class
-                . ' from the JSON object: Field properties[a].type uses backed enum '
-                . Type::class
-                . ", which has no case with backing value 'text'.",
+            . Draft7::class
+            . ' from the JSON object: Field properties[a].type uses backed enum '
+            . Type::class
+            . ", which has no case with backing value 'text'.",
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 
     /** @return list<Draft4|Draft6|Draft7|Draft201909|Draft202012> */

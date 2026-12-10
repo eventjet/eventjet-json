@@ -16,21 +16,20 @@ final class FieldTypeMismatch
      * @param string $value The JSON value of the member.
      * @param string $printed The type that the decoder prints for the field.
      * @param string $given The type that the decoder prints for the value.
-     * @return array{string, class-string, string, DecodeErrorKind}
      */
-    public static function of(string $class, string $value, string $printed, string $given): array
+    public static function of(string $class, string $value, string $printed, string $given): DecodeFailure
     {
-        return [
+        return DecodeFailure::of(
             '{"value":' . $value . '}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value must be of type '
-                . $printed
-                . ', '
-                . $given
-                . ' given.',
+            . $class
+            . ' from the JSON object: Field value must be of type '
+            . $printed
+            . ', '
+            . $given
+            . ' given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
     }
 }

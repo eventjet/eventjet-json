@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance;
 
-use Closure;
 use Eventjet\Json\DecodeError;
 use Eventjet\Json\DecodeErrorKind;
 use Eventjet\Json\Discriminator;
@@ -128,17 +127,18 @@ use Eventjet\Json\Schema\Draft202012;
 use Eventjet\Json\Schema\Draft4;
 use Eventjet\Json\Schema\Draft6;
 use Eventjet\Json\Schema\Draft7;
+use Eventjet\Json\Test\Acceptance\Cases\DecodeFailure;
 use Eventjet\Json\Test\Acceptance\Cases\DecodeFailureCases;
 use Eventjet\Json\Test\Acceptance\Cases\DecodeSuccess;
 use Eventjet\Json\Test\Acceptance\Cases\DecodeSuccessCases;
 use Eventjet\Json\Test\Acceptance\Cases\LoadingCases;
+use Eventjet\Json\Test\Acceptance\Cases\TypeValidation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
-use Throwable;
 use TypeError;
 
 use function array_slice;
@@ -276,58 +276,37 @@ final class DecodingTest extends TestCase
     public function testDecodeSucceeds(DecodeSuccess $case): void
     {
         $json = ($case->json)();
-        if ($case->prepare !== null) {
-            static::assertTrue(self::decode($json, ($case->type)()) instanceof DecodeError);
-            ($case->prepare)();
-        }
         for ($attempt = 0; $attempt < 2; ++$attempt) {
             ($case->verify)(self::decode($json, ($case->type)()), $json);
         }
     }
 
-    /** @param class-string|Closure(): JsonType<list<mixed>|object> $type */
-    #[DataProviderExternal(DecodeFailureCases::class, 'failures')]
-    public function testDecodeFails(
-        string $json,
-        string|Closure $type,
-        string $message,
-        DecodeErrorKind $kind,
-        Throwable|null $previous = null,
-    ): void {
-        $type = is_string($type) ? $type : $type();
+    #[DataProviderExternal(DecodeFailureCases::class, 'cases')]
+    public function testDecodeFails(DecodeFailure $case): void
+    {
+        $json = ($case->json)();
         for ($attempt = 0; $attempt < 2; ++$attempt) {
-            $decoded = self::decode($json, $type);
-            static::assertTrue($decoded instanceof DecodeError);
-            static::assertSame($message, $decoded->getMessage());
-            static::assertSame($kind, $decoded->kind);
-            static::assertSame(0, $decoded->getCode());
-            static::assertFalse($decoded->getPrevious() instanceof DecodeError);
-            if ($previous !== null) {
-                static::assertSame($previous, $decoded->getPrevious());
-            }
+            ($case->verify)(self::decode($json, ($case->type)()), $json);
         }
     }
 
     /**
      * Validating a type also leaves how it decodes unchanged.
-     *
-     * @param Closure(): (class-string|JsonType<list<mixed>|object>) $type
      */
     #[DataProviderExternal(DecodeSuccessCases::class, 'types')]
-    public function testValidateTypeAcceptsEveryDecodableType(Closure $type, DecodeSuccess|null $case = null): void
+    public function testValidateTypeAcceptsEveryDecodableType(TypeValidation $case): void
     {
-        static::assertNull(Json::validateType($type())?->getMessage());
-        if ($case !== null) {
-            $json = ($case->json)();
-            ($case->verify)(self::decode($json, $type()), $json);
+        static::assertNull(Json::validateType(($case->type)())?->getMessage());
+        if ($case->decode !== null) {
+            $json = ($case->decode->json)();
+            ($case->decode->verify)(self::decode($json, ($case->type)()), $json);
         }
     }
 
-    /** @param class-string|Closure(): (class-string|JsonType<list<mixed>|object>) $type */
     #[DataProviderExternal(DecodeFailureCases::class, 'validations')]
-    public function testValidateTypeAgreesWithDecodeFailures(string|Closure $type, string|null $expected): void
+    public function testValidateTypeAgreesWithDecodeFailures(TypeValidation $case): void
     {
-        static::assertSame($expected, Json::validateType(is_string($type) ? $type : $type())?->getMessage());
+        static::assertSame($case->message, Json::validateType(($case->type)())?->getMessage());
     }
 
     /**
@@ -342,7 +321,6 @@ final class DecodingTest extends TestCase
     public function testDecodingLoadsOnlyWhatItNeeds(string $name): void
     {
         $steps = LoadingCases::steps($name);
-        static::assertNotSame([], $steps);
         $requests = new class {
             /** @var list<string> */
             public array $names = [];
@@ -353,14 +331,21 @@ final class DecodingTest extends TestCase
         spl_autoload_register($autoload, prepend: true);
         try {
             foreach ($steps as $step) {
+                if ($step->before !== null) {
+                    ($step->before)();
+                }
+                $documents = [];
+                foreach ($step->decodes as $case) {
+                    $documents[] = [$case, ($case->json)()];
+                }
                 $first = count($requests->names);
                 $results = [];
-                foreach ($step->decodes as [$json, $type]) {
-                    $results[] = self::decode($json, $type);
+                foreach ($documents as [$case, $json]) {
+                    $results[] = [$case, $json, self::decode($json, ($case->type)())];
                 }
                 $step->assertLoading(array_slice($requests->names, $first));
-                foreach ($step->decodes as $index => [2 => $verify]) {
-                    $verify($results[$index] ?? null);
+                foreach ($results as [$case, $json, $decoded]) {
+                    ($case->verify)($decoded, $json);
                 }
             }
         } finally {

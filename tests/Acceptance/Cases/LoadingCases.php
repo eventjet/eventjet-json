@@ -31,17 +31,13 @@ use Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus;
 use Eventjet\Json\Test\Acceptance\Fixtures\NestedObjectFields;
 use Eventjet\Json\Test\Acceptance\Fixtures\Person;
 use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
-use PHPUnit\Framework\Assert;
 use ReflectionProperty;
 use stdClass;
 
 use function array_keys;
-use function is_object;
-use function json_encode;
+use function array_map;
 use function property_exists;
 use function str_repeat;
-
-use const JSON_THROW_ON_ERROR;
 
 /**
  * Decoding loads only the classes that the declarations and values need. Each case is built in the process that runs
@@ -64,7 +60,6 @@ final class LoadingCases
 
     /**
      * @return list<LoadingStep>
-     * @throws \JsonException
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -84,6 +79,7 @@ final class LoadingCases
             'enum backing constants load only for matching input types' => self::enumBackings(...),
             'native class and enum fields skip the union compiler' => self::nativeFields(...),
             'doc comments load only the parsers they need' => self::docComments(...),
+            ...DeferredDependencyCases::loading(),
         ];
     }
 
@@ -95,7 +91,7 @@ final class LoadingCases
     private static function emptyLists(): array
     {
         $items = CollectionDeclarationFixture::object('array', 'list<\\' . DeferredListItem::class . '>', 'var', []);
-        return [new LoadingStep([['{"value":[]}', $items::class, LoadingStep::equals($items)]], unloaded: [
+        return [new LoadingStep([DecodeSuccess::roundTrip($items)], unloaded: [
             DeferredListItemPart::class,
         ])];
     }
@@ -123,18 +119,20 @@ final class LoadingCases
             }
         };
         return [new LoadingStep([
-            [
-                '{"integer":1,"float":1.5,"string":"value","boolean":true,"nullable":null}',
-                $target::class,
-                LoadingStep::equals($target),
-            ],
-            ['{"value":{}}', $imprecise::class, LoadingStep::fails(DecodeErrorKind::UnsupportedDeclaration)],
+            DecodeSuccess::roundTrip($target),
+            DecodeFailure::of(
+                '{"value":{}}',
+                $imprecise::class,
+                'Could not create '
+                . $imprecise::class
+                . ' from the JSON object: Field value uses unsupported type object. The declaration does not provide enough type information to preserve PHP value types and JSON shapes during a round trip.',
+                DecodeErrorKind::UnsupportedDeclaration,
+            ),
         ], libraryOnly: true)];
     }
 
     /**
      * @return list<LoadingStep>
-     * @throws \JsonException
      */
     private static function literalFields(): array
     {
@@ -168,11 +166,7 @@ final class LoadingCases
                 public bool $boolean,
             ) {}
         };
-        return [new LoadingStep([[
-            json_encode($target, JSON_THROW_ON_ERROR),
-            $target::class,
-            LoadingStep::equals($target),
-        ]], libraryOnly: true)];
+        return [new LoadingStep([DecodeSuccess::roundTrip($target)], libraryOnly: true)];
     }
 
     /** @return list<LoadingStep> */
@@ -181,18 +175,26 @@ final class LoadingCases
         $field = CollectionDeclarationFixture::create('\\' . DeferredValueEnum::class, '', 'param');
         $isReady =
             /** @throws \ReflectionException */
-            static function (mixed $decoded): void {
-                Assert::assertTrue(is_object($decoded) && property_exists($decoded, 'value'));
-                Assert::assertSame(
-                    DeferredValueEnum::Ready,
-                    new ReflectionProperty($decoded, 'value')->getValue($decoded),
-                );
-            };
+            static fn(object $decoded): bool => (
+                property_exists($decoded, 'value')
+                && new ReflectionProperty($decoded, 'value')->getValue($decoded) === DeferredValueEnum::Ready
+            );
         return [
-            new LoadingStep([['{"value":1}', $field, LoadingStep::fails(DecodeErrorKind::InvalidValue)]], unloaded: [
+            new LoadingStep([DecodeFailure::of(
+                '{"value":1}',
+                $field,
+                'Could not create '
+                . $field
+                . ' from the JSON object: Field value uses backed enum '
+                . DeferredValueEnum::class
+                . ', which expects a string backing value; int given.',
+                DecodeErrorKind::InvalidValue,
+            )], unloaded: [
                 DeferredEnumBacking::class,
             ]),
-            new LoadingStep([['{"value":"ready"}', $field, $isReady]], loaded: [DeferredEnumBacking::class]),
+            new LoadingStep([DecodeSuccess::satisfying('{"value":"ready"}', $field, $isReady)], loaded: [
+                DeferredEnumBacking::class,
+            ]),
         ];
     }
 
@@ -201,7 +203,6 @@ final class LoadingCases
      * one class compiles without discriminator support.
      *
      * @return list<LoadingStep>
-     * @throws \JsonException
      */
     private static function nativeFields(): array
     {
@@ -209,7 +210,7 @@ final class LoadingCases
         $address = new Address('London', new Coordinates(51.5, -0.1));
         return [
             new LoadingStep(
-                LoadingStep::roundTrips([
+                self::roundTrips([
                     new BackedEnumFields(StringBackedStatus::Ready, null, IntBackedStatus::Ready),
                     new BackedEnumFields(
                         StringBackedStatus::Ready,
@@ -228,7 +229,7 @@ final class LoadingCases
                 ],
             ),
             new LoadingStep(
-                LoadingStep::roundTrips([new ClassScalarUnionField($person), new ClassScalarUnionField(42)]),
+                self::roundTrips([new ClassScalarUnionField($person), new ClassScalarUnionField(42)]),
                 unloaded: [DiscriminatorInference::class],
                 loaded: [UnionBuilder::class],
             ),
@@ -241,7 +242,6 @@ final class LoadingCases
      * follow: an HTML end tag needs a slash after the opening, and a callable needs a later `(`.
      *
      * @return list<LoadingStep>
-     * @throws \JsonException
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -261,14 +261,17 @@ final class LoadingCases
             $nested = [$nested];
         }
         return [
-            new LoadingStep([[
+            new LoadingStep([DecodeFailure::of(
                 '{"items":[1]}',
                 $untagged::class,
-                LoadingStep::fails(DecodeErrorKind::UnsupportedDeclaration),
-            ]], unloaded: [
+                'Could not create '
+                . $untagged::class
+                . ' from the JSON object: Field items has a missing or unrecognized collection declaration. Use @param, @phpstan-param, @psalm-param, or @phan-param with list<T>, non-empty-list<T>, array{T1, T2}, non-empty-array<string, T>, or ArrayObject<string, T>, where T is a supported scalar, backed enum, or final class.',
+                DecodeErrorKind::UnsupportedDeclaration,
+            )], unloaded: [
                 PhpDocSimpleTags::class,
             ]),
-            new LoadingStep(LoadingStep::roundTrips([
+            new LoadingStep(self::roundTrips([
                 CollectionDeclarationFixture::object('array', '/** @param list<int> $value */', 'param', [1]),
                 CollectionDeclarationFixture::object('array', "/**\n * @param list<int> \$value\n */", 'param', [1]),
                 CollectionDeclarationFixture::object('array', "/**\r\n * @var list<string>\r\n */", 'var', ['a']),
@@ -333,7 +336,7 @@ final class LoadingCases
                 ),
             ]), unloaded: [PhpDocLexer::class, PhpDocIntegerRange::class]),
             new LoadingStep(
-                LoadingStep::roundTrips([
+                self::roundTrips([
                     CollectionDeclarationFixture::object(
                         'array',
                         "/**\n * @return void\n * @param list<int> \$value\n */",
@@ -357,5 +360,14 @@ final class LoadingCases
                 loaded: [PhpDocLexer::class],
             ),
         ];
+    }
+
+    /**
+     * @param list<object> $objects
+     * @return list<DecodeSuccess>
+     */
+    private static function roundTrips(array $objects): array
+    {
+        return array_map(DecodeSuccess::roundTrip(...), $objects);
     }
 }

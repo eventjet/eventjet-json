@@ -21,7 +21,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus;
 final class AmbiguousUnionErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -35,7 +35,7 @@ final class AmbiguousUnionErrorCases
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -58,25 +58,25 @@ final class AmbiguousUnionErrorCases
                         . ' '
                         . (string) $declaration
                         . ' '
-                        . $json => [
+                        . $json => DecodeFailure::of(
                         $json,
                         $class,
                         'Could not create '
-                            . $class
-                            . ' from the JSON object: Field '
-                            . $path
-                            . ' uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus together with float. Whole-valued floats encode as JSON integers, so JSON cannot distinguish an enum case from a float value.',
+                        . $class
+                        . ' from the JSON object: Field '
+                        . $path
+                        . ' uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\IntBackedStatus together with float. Whole-valued floats encode as JSON integers, so JSON cannot distinguish an enum case from a float value.',
                         DecodeErrorKind::UnsupportedDeclaration,
-                    ];
+                    );
                 }
             }
         }
-        yield 'overlapping enum backing values are rejected even when absent' => [
+        yield 'overlapping enum backing values are rejected even when absent' => DecodeFailure::of(
             '{}',
             new OverlappingEnumUnionField(StringBackedStatus::Ready)::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\OverlappingEnumUnionField from the JSON object: Field value uses multiple backed enums Eventjet\Json\Test\Acceptance\Fixtures\OverlappingStringBackedStatus and Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus with overlapping backing value \'ready\'. JSON cannot identify which enum case to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(
@@ -87,38 +87,38 @@ final class AmbiguousUnionErrorCases
             )),
             'var',
         );
-        yield 'enum and its backing scalar cannot be distinguished' => [
+        yield 'enum and its backing scalar cannot be distinguished' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus together with its backing type string. JSON cannot distinguish an enum case from the scalar value.',
+            . $class
+            . ' from the JSON object: Field value uses backed enum Eventjet\Json\Test\Acceptance\Fixtures\StringBackedStatus together with its backing type string. JSON cannot distinguish an enum case from the scalar value.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     private static function classAlternatives(): iterable
     {
-        yield 'self and another class cannot be distinguished' => [
+        yield 'self and another class cannot be distinguished' => DecodeFailure::of(
             '{"value":{}}',
             new SelfClassUnionField(new Person('Ada', 'Lovelace'))::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\SelfClassUnionField from the JSON object: Field value uses multiple class types: Eventjet\Json\Test\Acceptance\Fixtures\Person, Eventjet\Json\Test\Acceptance\Fixtures\SelfClassUnionField. No member identifies the class: every class needs a member that declares distinct string, int, or backed enum case literal types, such as @var \'circle\'.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create('UnloadedUnionClass|\\' . Person::class, '', 'param');
-        yield 'an unloaded class and another class cannot be distinguished' => [
+        yield 'an unloaded class and another class cannot be distinguished' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses multiple class types: Eventjet\Json\Test\Acceptance\Fixtures\Person, UnloadedUnionClass. JSON does not identify which class to instantiate.',
+            . $class
+            . ' from the JSON object: Field value uses multiple class types: Eventjet\Json\Test\Acceptance\Fixtures\Person, UnloadedUnionClass. JSON does not identify which class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(
@@ -129,18 +129,18 @@ final class AmbiguousUnionErrorCases
             )),
             'param',
         );
-        yield 'multiple class alternatives cannot be distinguished' => [
+        yield 'multiple class alternatives cannot be distinguished' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses multiple class types: Eventjet\Json\Test\Acceptance\Fixtures\Coordinates, Eventjet\Json\Test\Acceptance\Fixtures\Person. No member identifies the class: every class needs a member that declares distinct string, int, or backed enum case literal types, such as @var \'circle\'.',
+            . $class
+            . ' from the JSON object: Field value uses multiple class types: Eventjet\Json\Test\Acceptance\Fixtures\Coordinates, Eventjet\Json\Test\Acceptance\Fixtures\Person. No member identifies the class: every class needs a member that declares distinct string, int, or backed enum case literal types, such as @var \'circle\'.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -151,60 +151,60 @@ final class AmbiguousUnionErrorCases
             PhpType::list(PhpType::union(PhpType::arrayObject(PhpType::Int), Coordinates::class)),
             'param',
         );
-        yield 'nested map and object alternatives have the same JSON shape' => [
+        yield 'nested map and object alternatives have the same JSON shape' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
+            . $class
+            . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array|\Eventjet\Json\Test\Acceptance\Fixtures\Coordinates',
             PhpType::union(PhpType::nonEmptyArray(PhpType::Int), Coordinates::class),
             'param',
         );
-        yield 'map and object field alternatives have the same JSON shape' => [
+        yield 'map and object field alternatives have the same JSON shape' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
+            . $class
+            . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(PhpType::Int, PhpType::list(PhpType::Int), PhpType::list(PhpType::String))),
             'param',
         );
-        yield 'nested list alternatives have the same JSON shape' => [
+        yield 'nested list alternatives have the same JSON shape' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
+            . $class
+            . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create(
             'array',
             PhpType::list(PhpType::union(PhpType::tuple(PhpType::Int), PhpType::list(PhpType::Int))),
             'var',
         );
-        yield 'tuple and list alternatives have the same JSON shape' => [
+        yield 'tuple and list alternatives have the same JSON shape' => DecodeFailure::of(
             '{}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
+            . $class
+            . ' from the JSON object: Field value has multiple union members with the same JSON shape. JSON cannot identify which type to restore.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
      * Literals that JSON cannot tell apart from another member, because both accept a JSON value and restore different
      * PHP values from it.
      *
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      */
     private static function literalAlternatives(): iterable
     {
@@ -226,7 +226,7 @@ final class AmbiguousUnionErrorCases
     /**
      * Unions whose members conflict in several ways report one of the conflicts.
      *
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      */
     private static function conflictOrder(): iterable
     {
@@ -286,15 +286,14 @@ final class AmbiguousUnionErrorCases
         }
     }
 
-    /** @return array{string, class-string, string, DecodeErrorKind} */
-    private static function declarationError(string $declaration, string $error): array
+    private static function declarationError(string $declaration, string $error): DecodeFailure
     {
         $class = CollectionDeclarationFixture::create('array', $declaration, 'param');
-        return [
+        return DecodeFailure::of(
             '{}',
             $class,
             'Could not create ' . $class . ' from the JSON object: Field value ' . $error,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 }

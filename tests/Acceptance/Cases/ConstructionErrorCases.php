@@ -18,7 +18,7 @@ use Eventjet\Json\Test\Acceptance\Fixtures\VariadicConstructorTarget;
 final class ConstructionErrorCases
 {
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): \Eventjet\Json\JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind, 4?: \Throwable}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
@@ -32,52 +32,53 @@ final class ConstructionErrorCases
                 '[]' => 'array',
                 default => 'stdClass',
             };
-            yield 'public-property ' . $type . ' input is rejected before construction' => [
+            yield 'public-property ' . $type . ' input is rejected before construction' => DecodeFailure::of(
                 '{"value":"rejected","other":' . $value . '}',
                 ThrowingConstructor::class,
                 'Could not create Eventjet\Json\Test\Acceptance\Fixtures\ThrowingConstructor from the JSON object: Field other must be of type int, '
-                    . $type
-                    . ' given.',
+                . $type
+                . ' given.',
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
+        // decode() only needs the unloaded class for an object, but validation needs it for every value.
         $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param');
-        yield 'unloaded class parameter rejects null' => [
+        yield 'unloaded class parameter rejects null' => DecodeFailure::of(
             '{"value":null}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
+            . $class
+            . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
-        ];
+        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedRequiredClass'));
         $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'var');
-        yield 'unloaded class property rejects null' => [
+        yield 'unloaded class property rejects null' => DecodeFailure::of(
             '{"value":null}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
+            . $class
+            . ' from the JSON object: Field value must be of type UnloadedRequiredClass, null given.',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'constructor throws an exception' => [
+        )->validatedAs(ValidationOverrides::unknownClassMessage($class, 'UnloadedRequiredClass'));
+        yield 'constructor throws an exception' => DecodeFailure::of(
             '{"value":"rejected"}',
             new ThrowingConstructor('accepted')::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\ThrowingConstructor from the JSON object: The constructor rejected the decoded value.',
             DecodeErrorKind::ConstructorFailure,
             ThrowingConstructor::exception(),
-        ];
-        yield 'missing constructor arguments' => [
+        );
+        yield 'missing constructor arguments' => DecodeFailure::of(
             '{}',
             Person::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\Person from the JSON object: Too few arguments to function Eventjet\Json\Test\Acceptance\Fixtures\Person::__construct(), 0 passed and at least 2 expected',
             DecodeErrorKind::InvalidValue,
-        ];
-        yield 'missing constructor argument before a present one' => [
+        );
+        yield 'missing constructor argument before a present one' => DecodeFailure::of(
             '{"lastName":"Lovelace"}',
             Person::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\Person from the JSON object: Eventjet\Json\Test\Acceptance\Fixtures\Person::__construct(): Argument #1 ($firstName) not passed',
             DecodeErrorKind::InvalidValue,
-        ];
+        );
         yield from self::fieldOrder();
         yield from self::targetFailures();
         yield from self::unresolvableEnumCases();
@@ -87,7 +88,7 @@ final class ConstructionErrorCases
     /**
      * Fields are decoded in declaration order, constructor parameters first, and the first error wins.
      *
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function fieldOrder(): iterable
@@ -120,22 +121,22 @@ final class ConstructionErrorCases
                 'Field third must be of type bool, int given.',
             ],
         ] as $label => [$json, $message]) {
-            yield $label => [
+            yield $label => DecodeFailure::of(
                 $json,
                 $fields,
                 'Could not create FieldOrder from the JSON object: ' . $message,
                 DecodeErrorKind::InvalidValue,
-            ];
+            );
         }
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function targetFailures(): iterable
     {
-        yield 'constructor throws while an optional member is omitted' => [
+        yield 'constructor throws while an optional member is omitted' => DecodeFailure::of(
             '{"value":"accepted"}',
             CollectionNameSource::load(
                 'OptionalMemberThrowingConstructor',
@@ -143,8 +144,8 @@ final class ConstructionErrorCases
             ),
             'Could not create OptionalMemberThrowingConstructor from the JSON object: The constructor threw.',
             DecodeErrorKind::ConstructorFailure,
-        ];
-        yield 'property hook rejects a value' => [
+        );
+        yield 'property hook rejects a value' => DecodeFailure::of(
             '{"value":"rejected"}',
             CollectionNameSource::load(
                 'RejectingPropertyHook',
@@ -152,58 +153,59 @@ final class ConstructionErrorCases
             ),
             'Could not create RejectingPropertyHook from the JSON object: The hook rejected the value.',
             DecodeErrorKind::ConstructorFailure,
-        ];
-        yield 'readonly property set by the constructor cannot be assigned again' => [
+        );
+        // PHP reports this only while it creates the object.
+        yield 'readonly property set by the constructor cannot be assigned again' => DecodeFailure::of(
             '{"value":"other"}',
             OmittedInitializedReadonlyPublicProperty::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\OmittedInitializedReadonlyPublicProperty from the JSON object: Cannot modify readonly property Eventjet\Json\Test\Acceptance\Fixtures\OmittedInitializedReadonlyPublicProperty::$value',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        )->validatedAs(null);
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: class-string|\Closure(): JsonType<list<mixed>|object>, 2: string, 3: DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \ReflectionException
      * @throws \RuntimeException
      */
     public static function declarations(): iterable
     {
         $class = CollectionDeclarationFixture::create('UnloadedRequiredClass', '', 'param');
-        yield 'unloaded class parameter rejects an object' => [
+        yield 'unloaded class parameter rejects an object' => DecodeFailure::of(
             '{"value":{}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unknown class UnloadedRequiredClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+            . $class
+            . ' from the JSON object: Field value uses unknown class UnloadedRequiredClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         $class = CollectionDeclarationFixture::create('?UnloadedNullableClass', '', 'param');
-        yield 'nullable unloaded class parameter rejects an object' => [
+        yield 'nullable unloaded class parameter rejects an object' => DecodeFailure::of(
             '{"value":{}}',
             $class,
             'Could not create '
-                . $class
-                . ' from the JSON object: Field value uses unknown class UnloadedNullableClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+            . $class
+            . ' from the JSON object: Field value uses unknown class UnloadedNullableClass, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'private constructor cannot be called' => [
+        );
+        yield 'private constructor cannot be called' => DecodeFailure::of(
             '{}',
             PrivateConstructorTarget::create()::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\PrivateConstructorTarget from the JSON object: Target class has a private constructor, which cannot be called to create the object.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'variadic constructor cannot bind JSON members' => [
+        );
+        yield 'variadic constructor cannot bind JSON members' => DecodeFailure::of(
             '{}',
             new VariadicConstructorTarget('value')::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\VariadicConstructorTarget from the JSON object: Constructor parameter values is variadic. JSON members bind to individual named arguments, not variadic argument lists.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'constructor parameter cannot bind a static property' => [
+        );
+        yield 'constructor parameter cannot bind a static property' => DecodeFailure::of(
             '{}',
             new StaticConstructorParameterProperty('value')::class,
             'Could not create Eventjet\Json\Test\Acceptance\Fixtures\StaticConstructorParameterProperty from the JSON object: Constructor parameter value has no same-named declared public instance property. The target class does not expose a stable JSON member from which the argument can be recovered.',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
         yield from self::unknownClasses(Person::class);
         yield from self::unresolvableConstants();
     }
@@ -212,7 +214,7 @@ final class ConstructionErrorCases
      * An error from a class constant that refers to a missing constant names the class that declares it, also when
      * that class is nested.
      *
-     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function unresolvableConstants(): iterable
@@ -222,25 +224,25 @@ final class ConstructionErrorCases
             'final class UnresolvableConstantChild { const VALUE = MISSING_CONSTANT_VALUE; /** @param self::VALUE $value */ public function __construct(public string $value) {} } final class UnresolvableConstantParent { public function __construct(public UnresolvableConstantChild $child) {} }',
         );
         $message = 'Could not create UnresolvableConstantChild from the JSON object: Undefined constant "MISSING_CONSTANT_VALUE"';
-        yield 'nested class constant that refers to a missing constant' => [
+        yield 'nested class constant that refers to a missing constant' => DecodeFailure::of(
             '{"child":{"value":"a"}}',
             $parent,
             $message,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'root list item with a nested class constant that refers to a missing constant' => [
+        );
+        yield 'root list item with a nested class constant that refers to a missing constant' => DecodeFailure::of(
             '[{"child":{"value":"a"}}]',
             static fn(): JsonType => JsonType::array($parent),
             $message,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 
     /**
      * PHP evaluates the case values of an enum when the first value arrives, so an error from a case value that refers
-     * to a missing class names the innermost class that could not be created.
+     * to a missing class names the innermost class that could not be created, and validation does not report it.
      *
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     private static function unresolvableEnumCases(): iterable
@@ -253,46 +255,46 @@ final class ConstructionErrorCases
             'final class UnresolvableEnumCaseParent { public function __construct(public UnresolvableEnumCaseTarget $child) {} }',
         );
         $message = 'Could not create ' . $target . ' from the JSON object: Class "MissingEnumCaseValues" not found';
-        yield 'enum case value that refers to a missing class' => [
+        yield 'enum case value that refers to a missing class' => DecodeFailure::of(
             '{"status":"ready"}',
             $target,
             $message,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'nested enum case value that refers to a missing class' => [
+        )->validatedAs(null);
+        yield 'nested enum case value that refers to a missing class' => DecodeFailure::of(
             '{"child":{"status":"ready"}}',
             $parent,
             $message,
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'root enum case value that refers to a missing class' => [
+        )->validatedAs(null);
+        yield 'root enum case value that refers to a missing class' => DecodeFailure::of(
             '"ready"',
             $enum,
             'Could not create ' . $enum . ' from the JSON object: Class "MissingEnumCaseValues" not found',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        )->validatedAs(null);
     }
 
     /**
      * @param class-string $class
-     * @return iterable<string, array{string, class-string|\Closure(): JsonType<list<mixed>>, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      */
     private static function unknownClasses(string $class): iterable
     {
         /** @var class-string $missingClass */
         $missingClass = $class . 'Missing';
 
-        yield 'unknown root class' => [
+        yield 'unknown root class' => DecodeFailure::of(
             '{}',
             $missingClass,
             'Could not create ' . $missingClass . ' from the JSON object: Class "' . $missingClass . '" does not exist',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
-        yield 'unknown item class' => [
+        );
+        yield 'unknown item class' => DecodeFailure::of(
             '[]',
             static fn(): JsonType => JsonType::array($missingClass),
             'Could not create ' . $missingClass . ' from the JSON object: Class "' . $missingClass . '" does not exist',
             DecodeErrorKind::UnsupportedDeclaration,
-        ];
+        );
     }
 }

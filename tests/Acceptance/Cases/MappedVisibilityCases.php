@@ -45,7 +45,7 @@ final class MappedVisibilityCases
     }
 
     /**
-     * @return iterable<string, array{string, class-string, string, DecodeErrorKind}>
+     * @return iterable<string, DecodeFailure>
      * @throws \RuntimeException
      */
     public static function failures(): iterable
@@ -74,14 +74,14 @@ final class MappedVisibilityCases
                     . ' implements JsonSerializable { use Eventjet\\Json\\MappedJsonFields; #[Field("wire")] public string $value = "public"; }',
                 );
                 $label = $modifier === '' ? 'private' : 'private static';
-                yield 'a ' . $label . ' mapped property ' . $depth . ' ancestors up is rejected' => [
+                yield 'a ' . $label . ' mapped property ' . $depth . ' ancestors up is rejected' => DecodeFailure::of(
                     '{}',
                     $class,
                     'Could not create '
-                        . $class
-                        . ' from the JSON object: #[Field] requires a public instance property; value is not one.',
+                    . $class
+                    . ' from the JSON object: #[Field] requires a public instance property; value is not one.',
                     DecodeErrorKind::UnsupportedDeclaration,
-                ];
+                );
             }
         }
     }

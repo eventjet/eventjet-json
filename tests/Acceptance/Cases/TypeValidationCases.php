@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
-use Closure;
 use Eventjet\Json\JsonType;
 use Eventjet\Json\Test\Acceptance\Fixtures\Coordinates;
 use InvalidArgumentException;
@@ -17,7 +16,7 @@ final class TypeValidationCases
     /**
      * Declarations that decode no case but validate.
      *
-     * @return iterable<string, array{Closure(): class-string}>
+     * @return iterable<string, TypeValidation>
      * @throws RuntimeException
      */
     public static function valid(): iterable
@@ -26,18 +25,18 @@ final class TypeValidationCases
             'ValidationThrowingConstructor',
             'final class ValidationThrowingConstructor { public function __construct(public int $value) { throw new RuntimeException("must not run"); } }',
         );
-        yield 'constructors are never called' => [static fn(): string => $constructor];
+        yield 'constructors are never called' => TypeValidation::accepting(static fn(): string => $constructor);
         $cycle = CollectionNameSource::load(
             'ValidationCycleA',
             'final class ValidationCycleA { public ValidationCycleB $child; } final class ValidationCycleB { public ValidationCycleA $parent; }',
         );
-        yield 'mutually recursive declarations' => [static fn(): string => $cycle];
+        yield 'mutually recursive declarations' => TypeValidation::accepting(static fn(): string => $cycle);
     }
 
     /**
      * Declarations that validation rejects, with the message it returns.
      *
-     * @return iterable<string, array{class-string|\Closure(): JsonType<list<mixed>|object>, string}>
+     * @return iterable<string, TypeValidation>
      * @throws ReflectionException
      * @throws RuntimeException
      * @throws InvalidArgumentException
@@ -54,26 +53,28 @@ final class TypeValidationCases
             JsonValueErrorCases::declarations(),
             OtherMembersErrorCases::declarations(),
         ] as $cases) {
-            foreach ($cases as $label => [1 => $class, 2 => $message]) {
-                yield $label => [$class, $message];
+            foreach ($cases as $label => $case) {
+                yield $label => TypeValidation::rejecting($case->type, $case->message);
             }
         }
-        yield from DiscriminatedDeclarationErrorCases::errors();
+        foreach (DiscriminatedDeclarationErrorCases::errors() as $label => [$class, $message]) {
+            yield $label => TypeValidation::rejecting(static fn(): string => $class, $message);
+        }
         $unknown = CollectionNameSource::load(
             'ValidationUnknownChild',
             'final class ValidationUnknownChild { public function __construct(public ?ValidationMissingChild $child = null) {} }',
         );
-        yield 'unknown nested class' => [
-            $unknown,
+        yield 'unknown nested class' => TypeValidation::rejecting(
+            static fn(): string => $unknown,
             'Could not create '
-                . $unknown
-                . ' from the JSON object: Field child uses unknown class ValidationMissingChild, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
-        ];
+            . $unknown
+            . ' from the JSON object: Field child uses unknown class ValidationMissingChild, which cannot be instantiated directly. JSON does not identify a concrete class to instantiate.',
+        );
         yield from self::nested();
     }
 
     /**
-     * @return iterable<string, array{class-string|\Closure(): JsonType<list<mixed>|object>, string}>
+     * @return iterable<string, TypeValidation>
      * @throws RuntimeException
      */
     private static function nested(): iterable
@@ -140,9 +141,15 @@ final class TypeValidationCases
                 '/** @var list<list<ValidationInvalidChild>|null> */ public array $children;',
             ],
         ] as [$name, $body]) {
-            yield $name => [CollectionNameSource::load($name, 'final class ' . $name . ' { ' . $body . ' }'), $message];
+            $class = CollectionNameSource::load($name, 'final class ' . $name . ' { ' . $body . ' }');
+            yield $name => TypeValidation::rejecting(static fn(): string => $class, $message);
         }
-        yield 'invalid root list item' => [static fn(): JsonType => JsonType::array($invalid), $message];
-        yield 'invalid root map item' => [static fn(): JsonType => JsonType::map(JsonType::array($invalid)), $message];
+        yield 'invalid root list item' => TypeValidation::rejecting(static fn(): JsonType => JsonType::array(
+            $invalid,
+        ), $message);
+        yield 'invalid root map item' => TypeValidation::rejecting(
+            static fn(): JsonType => JsonType::map(JsonType::array($invalid)),
+            $message,
+        );
     }
 }
