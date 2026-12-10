@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Eventjet\Json\Test\Acceptance\Cases;
 
+use Closure;
+
 use function array_key_exists;
 use function count;
 use function implode;
@@ -62,11 +64,13 @@ final class DecodableScalarSource
     }
 
     /**
-     * An integer literal would overlap a float member, so a union with both uses the plain int type.
+     * An integer literal would overlap a float member, so a union with both uses the plain int type. Only inside
+     * parentheses may a line break follow `|`, so the caller passes the spacing after it.
      *
+     * @param Closure(): string $afterBar
      * @return array{string, string, Value}
      */
-    public static function union(): array
+    public static function union(Closure $afterBar): array
     {
         $types = [];
         for ($attempt = ParserGrammarSource::count(2, 4); $attempt > 0; $attempt--) {
@@ -87,7 +91,7 @@ final class DecodableScalarSource
             [$memberSource, $memberPrinted, $memberValue] = ParserGrammarSource::pick(
                 $plain ? [$members[0]] : $members,
             );
-            $source .= $printed === [] ? '' : ParserGrammarSource::breakOrSpace() . '|' . ParserGrammarSource::space();
+            $source .= $printed === [] ? '' : ParserGrammarSource::breakOrSpace() . '|' . $afterBar();
             $source .= $memberSource;
             $value = count($printed) === $chosen ? $memberValue : $value;
             $printed[] = $memberPrinted;

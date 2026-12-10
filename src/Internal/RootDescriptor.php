@@ -97,7 +97,7 @@ final class RootDescriptor
      * @throws DecodeError If the item class cannot be decoded.
      * @throws ReflectionException
      */
-    public function node(): Node
+    private function node(): Node
     {
         $key = implode(' ', [...$this->shapes, $this->itemClass]);
         $node = self::$nodes[$key] ?? null;

@@ -6,7 +6,6 @@ namespace Eventjet\Json\Internal;
 
 use function array_pop;
 use function explode;
-use function ltrim;
 use function preg_match;
 use function preg_replace;
 use function trim;
@@ -57,7 +56,7 @@ final class PhpDocConstantImportStatement
         }
 
         /** @var array{0: non-falsy-string, 1: non-falsy-string, 2?: non-falsy-string} $matches */
-        $name = ltrim($prefix . $matches[1], characters: '\\');
+        $name = $prefix . $matches[1];
         $parts = explode('\\', $name);
         return ['const:' . ($matches[2] ?? array_pop($parts)) => $name];
     }

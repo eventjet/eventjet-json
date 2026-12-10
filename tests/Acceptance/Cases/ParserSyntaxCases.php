@@ -67,7 +67,10 @@ final class ParserSyntaxCases
             new PhpDocType(
                 'array{}',
                 [],
-                [new PhpDocTupleEntry(new PhpDocType('int')), new PhpDocTupleEntry(new PhpDocType('string'))],
+                [
+                    new PhpDocTupleEntry(new PhpDocType('int'), null, false),
+                    new PhpDocTupleEntry(new PhpDocType('string'), null, false),
+                ],
             ),
         ];
         yield 'generic arguments may end with a comma' => [
@@ -90,7 +93,7 @@ final class ParserSyntaxCases
         yield 'string shape keys are decoded and requoted' => [
             "array{'a\\'b': int}",
             new PhpDocType('array{}', entries: [
-                new PhpDocTupleEntry(new PhpDocType('int'), self::literal("a'b", "'a\\'b'")),
+                new PhpDocTupleEntry(new PhpDocType('int'), self::literal("a'b", "'a\\'b'"), false),
             ]),
         ];
         yield 'numbers that PHP cannot read as written are unsupported' => [

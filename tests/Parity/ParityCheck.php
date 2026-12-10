@@ -9,7 +9,6 @@ use Eventjet\Json\Internal\PhpDocSimpleTags;
 use Eventjet\Json\Internal\PhpDocTag;
 use Eventjet\Json\Internal\PhpDocTagParser;
 use Eventjet\Json\Internal\PhpDocType;
-use Eventjet\Json\Internal\PhpDocTypeParser;
 use Eventjet\Json\Test\Parity\Reference\PhpStanReader;
 use Eventjet\Json\Test\Parity\Reference\PhpStanType;
 
@@ -66,7 +65,7 @@ final class ParityCheck
     /** Checks that the decoder parses a standalone type like PHPStan. */
     public static function type(string $source, ParityReport $report): void
     {
-        $type = PhpDocTypeParser::parse($source);
+        $type = StandaloneType::parse($source);
         $ours = TypeDescription::type($type);
         $reference = PhpStanReader::type($source);
         $theirs = TypeDescription::type($reference->type);

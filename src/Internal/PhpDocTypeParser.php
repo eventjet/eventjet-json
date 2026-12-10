@@ -15,19 +15,6 @@ namespace Eventjet\Json\Internal;
  */
 final class PhpDocTypeParser
 {
-    /** Parses a standalone type such as `list<int>`. */
-    public static function parse(string $source): PhpDocType|null
-    {
-        $tokens = PhpDocTokens::of($source);
-        try {
-            $type = self::type($tokens);
-        } catch (PhpDocSyntaxError) {
-            return null;
-        }
-        $complete = $tokens->is(PhpDocLexer::END);
-        return $complete ? PhpDocTypeTree::limit($type) : null;
-    }
-
     /**
      * Parses a type, where a union or intersection may continue on the next line.
      *
