@@ -26,7 +26,7 @@ jobs:
       # Without a `release-type` input the action reads release-please-config.json
       # and .release-please-manifest.json. It works over the API, so no checkout.
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
       # GitHub starts no pull_request workflows for pushes made with GITHUB_TOKEN,
       # so the release PR would never get the checks that master requires.
       # workflow_dispatch is exempt from that rule, and its check runs land on
